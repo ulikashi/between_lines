@@ -16,8 +16,9 @@ if (!state.summerSplitEdition) {
  state.summerSplitEdition = true;
  save();
 }
-function currentSummerEpisode(){return summerEpisodes[Math.min(summerEpisodes.length-1,state.runs[1]?.episode||0)]}
-function readingEnd(){return active===1?currentSummerEpisode().end:stories[active].scenes.length}
+function activeEpisodes(){return active===0?cityEpisodes:summerEpisodes}
+function currentSummerEpisode(){const episodes=activeEpisodes();return episodes[Math.min(episodes.length-1,state.runs[active]?.episode||0)]}
+function readingEnd(){return active!==2?currentSummerEpisode().end:stories[active].scenes.length}
 const N=text=>({text}),S=text=>({text,speaker:'summer-sasha'}),H=text=>({text,speaker:'summer-heroine'}),K=text=>({text,speaker:'summer-kirill'}),P=text=>({text,speaker:'summer-producer'});
 const sequelScenes=[
 ['Когда загорается свет',12,[
@@ -150,8 +151,8 @@ N('В телефоне появляется новое сообщение. «Е�
 ];
 for(const [title,location,frames,choices] of sequelScenes){const index=stories[1].scenes.length;stories[1].scenes.push([title,frames.map(f=>f.text).join('\n'),choices.map(c=>c.slice(0,2))]);readingFrames[1].push(frames.flatMap(compactFrame));summerConsequences.push(choices.map(c=>c[2].map(f=>[f.text,f.speaker])));const original=visualAssets.scenes.find(s=>s.story===1&&s.scene===location);visualAssets.scenes.push({...original,scene:index});}
 const summerStatKeys=['trust','truth','boundary'];
-function nextSummerEpisode(){const r=state.runs[1];if(r.step<currentSummerEpisode().end||(r.episode||0)>=summerEpisodes.length-1)return;r.episode=(r.episode||0)+1;r.episodeBaseline=Object.fromEntries(summerStatKeys.map(k=>[k,r[k]||0]));r.step=currentSummerEpisode().start;r.beat=0;r.pendingChoice=false;save();showScene();}
-function replaySummerEpisode(){const r=state.runs[1],ep=currentSummerEpisode();rewindRelationships(r,ep.start);for(const k of summerStatKeys)r[k]=r.episodeBaseline?.[k]||0;for(const key of Object.keys(r.decisions||{}))if(Number(key)>=ep.start)delete r.decisions[key];for(const key of Object.keys(r.outfits||{}))if(Number(key)>=ep.start)delete r.outfits[key];r.step=ep.start;r.beat=0;r.pendingChoice=false;save();showScene();}
+function nextSummerEpisode(){const r=state.runs[active];if(r.step<currentSummerEpisode().end||(r.episode||0)>=activeEpisodes().length-1)return;r.episode=(r.episode||0)+1;r.episodeBaseline=Object.fromEntries(summerStatKeys.map(k=>[k,r[k]||0]));r.step=currentSummerEpisode().start;r.beat=0;r.pendingChoice=false;save();showScene();}
+function replaySummerEpisode(){const r=state.runs[active],ep=currentSummerEpisode();rewindRelationships(r,ep.start);for(const k of summerStatKeys)r[k]=r.episodeBaseline?.[k]||0;for(const key of Object.keys(r.decisions||{}))if(Number(key)>=ep.start)delete r.decisions[key];for(const key of Object.keys(r.outfits||{}))if(Number(key)>=ep.start)delete r.outfits[key];r.step=ep.start;r.beat=0;r.pendingChoice=false;save();showScene();}
 // A genuine full restart clears all episodes; replaying only the current episode preserves earlier totals.
 const sequelAtmosphere=[
 'Ты замечаешь, как люди вокруг возвращаются к своим маленьким обязанностям: женщина ищет в сумке телефон, мужчина придерживает для спутницы пальто. Никто не знает, что в соседнем кресле только что закончилась одна версия твоей жизни. В этом есть жестокость, но есть и странное утешение. Тебе не нужно сейчас объяснять всему залу, что произошло. Можно сначала понять самой, на какой вопрос ты готова ответить, а какой пока не позволишь задать.',

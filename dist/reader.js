@@ -156,7 +156,7 @@ function openReadingMenu(){
  if(readingMenu.open)return;
  const run=state.runs[active];
  $('#menu-story').textContent=stories[active].title;
- $('#menu-episode').textContent=active===1 ? `Серия ${(run.episode||0)+1} · ${currentSummerEpisode().title}` : 'Меню истории';
+ $('#menu-episode').textContent=active!==2 ? `Серия ${(run.episode||0)+1} · ${currentSummerEpisode().title}` : 'Меню истории';
  readingMenu.showModal();
 }
 $('#vn-menu-toggle').onclick=openReadingMenu;
@@ -182,7 +182,7 @@ function renderReadingScene(){
  const backdrop=$('.vn-background');atlas(backdrop,bg.file,bg.cell);backdrop.style.aspectRatio=`${bg.width}/${bg.height}`;
  // A local cover remains underneath if a location has not been cached yet.
  $('.vn-stage').style.backgroundImage=`url("${imageUrl(story)}")`;
- const frames=active===1&&run.pendingChoice?summerBranchFrames(run):active===1&&!finished?summerSceneFrames(run):readingFrames[active][sceneIndex];run.beat=finished?0:Math.max(0,Math.min(Number.isInteger(run.beat)?run.beat:0,frames.length-1));
+ const frames=run.pendingChoice?summerBranchFrames(run):active===1&&!finished?summerSceneFrames(run):readingFrames[active][sceneIndex];run.beat=finished?0:Math.max(0,Math.min(Number.isInteger(run.beat)?run.beat:0,frames.length-1));
  const frame=finished?{text:'Продолжение следует.'}:frames[run.beat];
  if(active===1&&!finished)applySceneRelationship(run,frame);
  if(active===1&&!finished)offerFitting(run,frame);
@@ -218,7 +218,7 @@ function advanceReading(){
  if(!reader.open||readingMenu.open)return;
  const run=state.runs[active];
  if(run.step>=(typeof readingEnd==='function'?readingEnd():stories[active].scenes.length))return;
- if(active===1&&run.pendingChoice){if(run.beat<summerBranchFrames(run).length-1){run.beat++;}else{run.pendingChoice=false;run.step++;run.beat=0;}save();showScene();return;}
+ if(run.pendingChoice){if(run.beat<summerBranchFrames(run).length-1){run.beat++;}else{run.pendingChoice=false;run.step++;run.beat=0;}save();showScene();return;}
  if(run.beat<(active===1?summerSceneFrames(run):readingFrames[active][run.step]).length-1){run.beat++;showScene();}
 }
 const readingStage=$('.vn-stage');

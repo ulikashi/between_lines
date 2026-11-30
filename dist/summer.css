@@ -196,3 +196,5 @@
  .relationship-notice{left:max(5px,env(safe-area-inset-left));transform:none;width:calc(100% - max(5px,env(safe-area-inset-left)) - max(115px,calc(env(safe-area-inset-right) + 110px)));padding:9px 21px;font-size:15px}
  .relationship-notice:before{left:5px}.relationship-notice:after{right:5px}
 }
+
+#summer-finale.city-finale .finale-view {background: center / cover url("assets/city.png");}
