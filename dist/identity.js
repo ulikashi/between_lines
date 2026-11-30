@@ -14,8 +14,8 @@ naming.innerHTML=`<form id="name-form"><button type="button" class="name-close" 
 document.body.append(naming);let pendingStory=null;
 const startReading=play;
 function originalPlay(id){
- const ep=state.runs[id]?.episode||0;
- spend(id+'-'+ep,()=>startReading(id));
+ if(state.runs[id])startReading(id);
+ else payForReading(id,0,sequence=>startReading(id,sequence));
 }
 play=function(id){if(!state.names[id]){if(state.runs[id]?.step>0||state.runs[id]?.beat>0){state.names[id]=protagonistDefaults[id];save();originalPlay(id);return}pendingStory=id;$('#hero-name').value='';$('#hero-name').setCustomValidity('');$('#name-context').textContent=['Уиткомб, Англия. Осень 1958 года. Последний поезд к морю.','Лигурийское побережье, лето 1937 года. Ты работаешь в туринском издательстве и впервые взяла месяц у моря.','Будущее. Героиня — специалист орбитальной станции «Луна-9».'][id];$('#name-hint').textContent=`Если оставить поле пустым, героиню будут звать ${protagonistDefaults[id]}.`;naming.showModal();return}originalPlay(id)};
 function beginNamedStory(){if(pendingStory===null)return;const input=$('#hero-name');const value=input.value.normalize('NFC').trim().replace(/\s+/g,' ');if(value&&!/^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(value)){input.setCustomValidity('Используйте буквы, пробел, дефис или апостроф.');input.reportValidity();return}const id=pendingStory;state.names[id]=value||protagonistDefaults[id];save();naming.close();originalPlay(id)}

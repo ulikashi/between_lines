@@ -24,6 +24,22 @@ const economyRules = (() => {
   if(w.day<day(now)){w.day=day(now);w.pearls+=3}
  }
  function buy(w,id,now,unlimited){
+  // A saved sequence number makes a retried episode start a single purchase.
+  const visit=typeof id==='string'&&/^read-([01])-(\d{1,2})-([1-9]\d{0,9})$/.exec(id);
+  if(visit){
+   const [,story,episode,sequence]=visit;
+   const last=w.visits?.[story];
+   if(last?.sequence===Number(sequence)&&last.episode===episode)return 200;
+   if(Number(sequence)!==(last?.sequence||0)+1)return 409;
+   if(!unlimited){
+    if(w.marks<=0)return 402;
+    w.marks--;
+    if(w.marks<cap&&!w.next)w.next=now+interval;
+   }
+   w.visits??={};
+   w.visits[story]={sequence:Number(sequence),episode};
+   return 200;
+  }
   const episode=typeof id==='string'&&/^[01]-\d{1,2}$/.test(id);
   if(!episode&&!Object.hasOwn(prices,id))return 400;
   if(w.owned.includes(id))return 200;

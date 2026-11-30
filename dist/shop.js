@@ -24,7 +24,9 @@ async function walletRequest(item){
   const now=Date.now();
   const w=JSON.parse(localStorage.getItem(walletKey)||'null')||economyRules.create(state,now);
   economyRules.refresh(w,now);
-  const ok=!item||economyRules.buy(w,item,now,false)===200;
+  const status=item?economyRules.buy(w,item,now,false):200;
+  if(status===409)throw Error('stale');
+  const ok=status===200;
   localStorage.setItem(walletKey,JSON.stringify(w));balance=w;updateBalance();return ok;
  };
  return navigator.locks? navigator.locks.request(walletKey,local):local();
@@ -77,3 +79,14 @@ const refreshWallet=()=>{if(!document.hidden&&!walletBusy){walletBusy=true;walle
 document.addEventListener('visibilitychange',refreshWallet);
 walletRequest().catch(()=>{});
 setInterval(refreshWallet,60000);
+
+function payForReading(story,episode,enter){
+ const sequence=(state.runs[story]?.readSequence||0)+1;
+ return spend('read-'+story+'-'+episode+'-'+sequence,()=>{
+  if(state.runs[story])state.runs[story].readSequence=sequence;
+  enter(sequence);
+ });
+}
+for(const selector of ['#vn-reset','#restart']){
+ $(selector).insertAdjacentHTML('beforeend',' · 1 '+currencyIcon('bookmark'));
+}

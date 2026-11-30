@@ -54,3 +54,12 @@ try{
  }
 }finally{globalThis.fetch=originalFetch}
 console.log('Stars checkout and delivery checks passed');
+const oldWallet=rules.create({runs:{1:{episode:2}}},now);
+for(const [item,status,marks] of [
+ ['read-1-2-1',200,2],['read-1-2-1',200,2],
+ ['read-1-0-2',200,1],['read-1-1-3',200,0],
+ ['read-1-0-2',409,0],['read-1-1-4',402,0]
+]){
+ assert.equal(rules.buy(oldWallet,item,now,false),status);
+ assert.equal(oldWallet.marks,marks);
+}

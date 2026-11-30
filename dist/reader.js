@@ -161,7 +161,7 @@ function openReadingMenu(){
 }
 $('#vn-menu-toggle').onclick=openReadingMenu;
 $('#vn-resume').onclick=()=>readingMenu.close();
-$('#vn-reset').onclick=()=>{restart();readingMenu.close()};
+$('#vn-reset').onclick=restart;
 $('#vn-home').onclick=()=>{readingMenu.close();closeReader()};
 readingMenu.addEventListener('close',()=>{if(reader.open)$('.vn-stage').focus({preventScroll:true})});
 reader.addEventListener('cancel',event=>{event.preventDefault();openReadingMenu()});
