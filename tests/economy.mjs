@@ -27,3 +27,30 @@ assert.deepEqual([data.get('wallet').marks,data.get('wallet').pearls,data.get('s
 console.log('Economy checks passed');
 for(let i=0;i<2;i++)await profile.fetch(new Request('https://profile/refund',{method:'POST',body:JSON.stringify(payment)}));
 assert.deepEqual([data.get('wallet').marks,data.get('wallet').pearls,data.get('stars')],[3,15,0]);
+import worker from '../worker/index.mjs';
+import {packs,packFor} from '../worker/economy.mjs';
+const replies=[];
+const buyer=101;
+const env={ENABLE_STARS:'true',WEBHOOK_SECRET:'test',BOT_TOKEN:'test',
+ READERS:{idFromName:String,get:id=>{assert.equal(id,String(buyer));return {fetch:(url,options)=>profile.fetch(new Request(url,options))}}}};
+const webhook=update=>worker.fetch(new Request('https://test/telegram/update',{
+ method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':'test'},body:JSON.stringify(update)
+}),env);
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async(url,opts)=>{replies.push(JSON.parse(opts.body));return Response.json({ok:true,result:true})};
+try{
+ for(const [sku,pack] of Object.entries(packs)){
+  const invoice_payload='shop:'+buyer+':'+sku;
+  assert.equal(packFor(invoice_payload,buyer+1),null);
+  const q={id:'checkout',from:{id:buyer},currency:'XTR',total_amount:pack.stars,invoice_payload};
+  await webhook({pre_checkout_query:q});assert.equal(replies.at(-1).ok,true);
+  await webhook({pre_checkout_query:{...q,total_amount:1}});assert.equal(replies.at(-1).ok,false);
+  const before={...data.get('wallet')};
+  const paid={currency:'XTR',total_amount:pack.stars,invoice_payload,telegram_payment_charge_id:'test-'+sku};
+  const message={from:q.from,chat:{id:buyer,type:'private'},successful_payment:paid};
+  for(let i=0;i<2;i++)await webhook({message});
+  assert.equal(data.get('wallet').marks,before.marks+pack.marks);
+  assert.equal(data.get('wallet').pearls,before.pearls+pack.pearls);
+ }
+}finally{globalThis.fetch=originalFetch}
+console.log('Stars checkout and delivery checks passed');
