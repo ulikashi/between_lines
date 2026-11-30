@@ -6,6 +6,7 @@ test -z "$(git status --porcelain)" || { echo 'Review and commit the intended ch
 python3 scripts/build.py
 test -z "$(git status --porcelain)" || { echo 'Commit the generated release files, then rerun.'; exit 1; }
 node --check worker/index.mjs
+node tests/economy.mjs
 node tests/compact_reader.cjs
 node tests/immersive_reader.cjs
 node tests/summer_seasons.cjs

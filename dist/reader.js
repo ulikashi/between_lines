@@ -51,14 +51,14 @@ reader.classList.add('visual-reader');
 reader.innerHTML=`<button id="vn-menu-toggle" aria-label="Меню истории" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><div class="vn-stage" tabindex="0" aria-label="История. Нажмите для следующей реплики"><div class="vn-background" aria-hidden="true"></div><div class="vn-vignette" aria-hidden="true"></div><div id="vn-character" role="img" hidden></div><section class="vn-dialogue" aria-label="Текст истории"><div class="vn-speaker" hidden><span id="vn-name"></span></div><div class="vn-dialogue-content"><div id="vn-live" aria-live="polite" aria-atomic="true"><p id="story-text"></p></div><div id="choices"></div></div></section></div>`;
 // A cue names the exact reading card, including cards introduced by a choice.
 const summerProps = [
- ['portrait', 'Плёночный отпечаток Саши со смеющейся женщиной', ['контактные отпечатки', 'берёшь снимок только после']],
- ['manuscript', 'Первые страницы романа с пометкой подруги', ['Внутри распечатка первых страниц', 'На полях её почерк']],
- ['market', 'Героиня смеётся на рынке', ['На снимке ты не стараешься', 'открываешь фотографию с рынка']],
+ ['portrait', 'Плёночный отпечаток Луки со смеющейся женщиной', ['контактные отпечатки', 'берёшь снимок только после']],
+ ['manuscript', 'Первые страницы романа с пометкой подруги', ['Внутри машинопись первых страниц', 'На полях её почерк']],
+ ['market', 'Героиня смеётся на рынке', ['К вечеру Лука приносит ещё влажный отпечаток. На снимке ты не стараешься', 'открываешь фотографию с рынка']],
  ['vendor', 'Продавщица с лишним лимоном', ['показывает снимок продавщицы']],
  ['poster', 'Афиша фильма «Комната для моря»', ['Под фотографией название нового фильма']],
- ['pass', 'Пропуск Саши на показ', ['Он кладёт на стол пропуск']],
- ['ticket', 'Билет на премьеру в первый ряд', ['Билет приходит на почту']],
- ['contract', 'Договор уступки прав с подписью', ['На первой странице договор уступки прав', 'Ты придвигаешь папку к лампе', 'Елена прислала копию документа']],
+ ['pass', 'Пропуск Луки на показ', ['Он кладёт на стол пропуск']],
+ ['ticket', 'Билет на премьеру в первый ряд', ['Билет приносят из кассы']],
+ ['contract', 'Договор уступки прав с подписью', ['На первой странице договор уступки прав', 'Ты придвигаешь папку к лампе', 'Элена прислала копию документа']],
  ['notebook', 'Страница блокнота Марты с кофейным следом', ['присылает снимок страницы из своего блокнота']]
 ];
 const storyProp = document.createElement('img');
@@ -89,7 +89,7 @@ function clearRelationshipNotice(){
 }
 function showRelationshipNotice(person,delta){
  clearRelationshipNotice();
- const names={sasha:'Сашей',kirill:'Кириллом',marta:'Мартой'};
+ const names={sasha:'Сашей',kirill:'Карло',marta:'Мартой'};
  relationshipNotice.dataset.change=delta>0?'gain':'loss';
  relationshipNotice.textContent='Ваши отношения с '+names[person]+(delta>0?' улучшились':' ухудшились');
  relationshipTimer=setTimeout(clearRelationshipNotice,3600);

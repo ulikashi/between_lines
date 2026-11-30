@@ -46,6 +46,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   const pending=JSON.parse(localStorage.getItem(pendingKey)||'null');
   if(pending?.version===version)state=pending.state;
   else if(p.state)state=p.state;
+  state.summerOwnedLooks??=['linen'];state.names??={};
   last=p.state?JSON.stringify(p.state):'';ready=true;render();status('Облачный профиль');
  }catch{status('Облачный профиль недоступен. Открой приложение заново.')}
  finally{document.querySelector('main').inert=false}

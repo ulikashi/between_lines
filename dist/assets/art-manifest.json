@@ -62,7 +62,7 @@
   "characters": [
     {
       "id": "city-lera",
-      "name": "Лера",
+      "name": "Элис",
       "story": 0,
       "role": "Главная героиня",
       "variants": [
@@ -76,7 +76,7 @@
     },
     {
       "id": "city-mark",
-      "name": "Марк",
+      "name": "Джеймс",
       "story": 0,
       "role": "Попутчик и союзник",
       "variants": [
@@ -90,7 +90,7 @@
     },
     {
       "id": "city-nina",
-      "name": "Нина",
+      "name": "Рут",
       "story": 0,
       "role": "Сестра; запись, телефон и двойник в окне",
       "variants": [
@@ -104,7 +104,7 @@
     },
     {
       "id": "city-father",
-      "name": "Отец Леры и Нины",
+      "name": "Отец Элис и Рут",
       "story": 0,
       "role": "Фотография и аудиозапись",
       "variants": [
@@ -138,7 +138,7 @@
     },
     {
       "id": "summer-sasha",
-      "name": "Саша",
+      "name": "Лука",
       "story": 1,
       "role": "Фотограф",
       "variants": [
@@ -180,7 +180,7 @@
     },
     {
       "id": "summer-kirill",
-      "name": "Кирилл Ветров",
+      "name": "Карло Риччи",
       "story": 1,
       "role": "Режиссёр, бывший партнёр героини",
       "variants": [
@@ -312,7 +312,7 @@
     {
       "id": "city-04",
       "story": 0,
-      "name": "Кухня Нины с солью на подоконнике",
+      "name": "Кухня Рут с солью на подоконнике",
       "file": "assets/backgrounds/city-04-hd.jpg",
       "cell": null,
       "width": 1672,
@@ -321,7 +321,7 @@
     {
       "id": "city-05",
       "story": 0,
-      "name": "Ноутбук и семейный архив",
+      "name": "Гроссбух и семейный архив",
       "file": "assets/backgrounds/city-05-hd.jpg",
       "cell": null,
       "width": 1672,
@@ -330,7 +330,7 @@
     {
       "id": "city-06",
       "story": 0,
-      "name": "Прихожая квартиры Нины",
+      "name": "Прихожая квартиры Рут",
       "file": "assets/backgrounds/city-06-hd.jpg",
       "cell": null,
       "width": 1672,
@@ -720,7 +720,7 @@
     {
       "story": 1,
       "scene": 0,
-      "title": "Ошибка в бронировании",
+      "title": "Ошибка в книге постояльцев",
       "background": "summer-01",
       "characters": [
         "summer-heroine",

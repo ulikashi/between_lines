@@ -14,7 +14,7 @@ const fittings = {
 visualAssets.characters.push({
  id:'summer-marta',name:'Марта',story:1,variants:[{id:'home',file:'assets/full-length/marta.webp',width:640,height:1280}]
 });
-const wardrobePrices = [0,15,35];
+
 const figureFile = id => 'assets/full-length/'+id+'.webp';
 function selectedLook(run, step) {
  return fittings[step].outfits[run.outfits?.[step] ?? 0];
@@ -79,7 +79,7 @@ function displayFitting(){
  fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.disabled=entry.outfits.length===1);
  $('#look-name').textContent=name;
  $('#look-description').textContent=description;
- $('#look-terms').textContent=browsingWardrobe ? (id===summerFigure('summer-heroine',state.runs[1])?'Сейчас на героине':'Доступно') : fittingIndex ? 'Будущая цена · '+wardrobePrices[fittingIndex]+' монет' : 'Бесплатно';
+ $('#look-terms').innerHTML=browsingWardrobe ? (id===summerFigure('summer-heroine',state.runs[1])?'Сейчас на героине':'Доступно') : (fittingIndex ? priceTag(id,economyRules.prices[id]+currencyIcon('pearl'))+' · Опора на себя +'+(fittingIndex+1) : 'Бесплатно');
 }
 function turnLook(delta){const count=fittingEntry().outfits.length;fittingIndex=(fittingIndex+delta+count)%count;displayFitting()}
 fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.onclick=()=>turnLook(Number(button.dataset.turn)));
@@ -107,11 +107,16 @@ function wearLook(){
   save();fittingRoom.close();renderReadingScene();return;
  }
  if( run.outfits?.[run.step] != null)return;
+ const index=fittingIndex,step=run.step;
+ spend(fittingEntry().outfits[index][0],()=>{
+ if(!fittingRoom.open||run.step!==step||run.outfits?.[step]!=null)return;
+ if(index>0)run.boundary=(run.boundary||0)+index+1;
  run.outfits??={};
- run.outfits[run.step]=fittingIndex;
+ run.outfits[run.step]=index;
  run.equippedLook=selectedLook(run,run.step)[0];
  if(!state.summerOwnedLooks.includes(run.equippedLook))state.summerOwnedLooks.push(run.equippedLook);
  save();fittingRoom.close();showScene();
+ });
 }
 $('#wear-look').onclick=wearLook;
 fittingRoom.addEventListener('cancel',event=>{event.preventDefault();fittingRoom.close();if(!browsingWardrobe)closeReader()});
@@ -144,7 +149,7 @@ summerSceneFrames=function(run){
  }
  if(run.step===14){
   const confident=(run.boundary||0)>=5;
-  return [...frames,...(confident?[H('Мне нужен прямой номер. Если копия не придёт, кому я смогу позвонить?'),P('Мне. Запишите мой мобильный.'),N('Елена ждёт, пока ты сохранишь номер. Теперь следующий разговор можешь начать ты сама.')]:[N('Ты хочешь попросить прямой номер, но Елену уже зовут из зала. На листке остаётся общий адрес фестиваля. Придётся ждать её письма.')])];
+  return [...frames,...(confident?[H('Мне нужен прямой номер. Если копия не придёт, кому я смогу позвонить?'),P('Мне. Запишите мой мобильный.'),N('Элена ждёт, пока ты сохранишь номер. Теперь следующий разговор можешь начать ты сама.')]:[N('Ты хочешь попросить прямой номер, но Элену уже зовут из зала. На листке остаётся общий адрес фестиваля. Придётся ждать её письма.')])];
  }
  return frames;
 };
