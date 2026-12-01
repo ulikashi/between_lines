@@ -1,14 +1,14 @@
 // The wardrobe stores one decision per occasion alongside the episode's other choices.
 const fittings = {
  6: {title:'Ужин на балконе', outfits:[
-  ['linen','Льняная рубашка','Мягкий лён и широкие брюки цвета песка.'],
-  ['rose','Чайная роза','Розовый шёлк и лёгкая юбка цвета сливок.'],
-  ['coral','Бугенвиллея','Коралловый комбинезон с цветочной вышивкой и золотым поясом.']
+  ['linen','Льняная рубашка'],
+  ['rose','Чайная роза'],
+  ['coral','Бугенвиллея']
  ]},
  11: {title:'Вечер премьеры', outfits:[
-  ['ivory','Белое платье','То самое светлое платье, которое ты купила в первый день.'],
-  ['silk','Морское стекло','Шёлк цвета зелёной воды и тонкая цепочка на талии.'],
-  ['couture','Полночный прибой','Сапфировый шёлк и серебряная вышивка, рассыпанная по подолу.']
+  ['ivory','Белое платье'],
+  ['silk','Морское стекло'],
+  ['couture','Полночный прибой']
  ]}
 };
 visualAssets.characters.push({
@@ -52,8 +52,8 @@ fittingRoom.innerHTML=`<section><button type="button" id="close-wardrobe" aria-l
  <button type="button" data-turn="-1" aria-label="Предыдущий наряд">‹</button>
  <img id="fitting-figure" draggable="false" alt="">
  <button type="button" data-turn="1" aria-label="Следующий наряд">›</button>
- </div><div class="fitting-details" aria-live="polite"><small id="fitting-tier"></small>
- <h3 id="look-name"></h3><p id="look-description"></p><p id="look-terms"></p></div>
+ </div><div class="fitting-details" aria-live="polite">
+ <h3 id="look-name"></h3><p id="look-terms"></p></div>
  <button id="wear-look">Надеть</button></section>`;
 document.body.append(fittingRoom);
 let fittingIndex = 0;
@@ -71,15 +71,14 @@ $('#close-wardrobe').onclick=()=>fittingRoom.close();
 function displayFitting(){
  const entry=fittingEntry();
  $('#close-wardrobe').hidden=!browsingWardrobe;
- const [id,name,description]=entry.outfits[fittingIndex];
+ const [id,name]=entry.outfits[fittingIndex];
  $('#fitting-title').textContent=entry.title;
  $('#fitting-figure').src=figureFile(id);
  $('#fitting-figure').alt=name+' в полный рост';
- $('#fitting-tier').textContent=['Повседневный','Особенный','Изысканный'][allLooks.indexOf(entry.outfits[fittingIndex])%3]+' · '+(fittingIndex+1)+' / '+entry.outfits.length;
  fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.disabled=entry.outfits.length===1);
  $('#look-name').textContent=name;
- $('#look-description').textContent=description;
- $('#look-terms').innerHTML=browsingWardrobe ? (id===summerFigure('summer-heroine',state.runs[1])?'Сейчас на героине':'Доступно') : (fittingIndex ? priceTag(id,economyRules.prices[id]+currencyIcon('pearl'))+' · Опора на себя +'+(fittingIndex+1) : 'Бесплатно');
+ const price=economyRules.prices[id];
+ $('#look-terms').innerHTML=browsingWardrobe || !price ? 'Бесплатно' : priceTag(id,price+currencyIcon('pearl'));
 }
 function turnLook(delta){const count=fittingEntry().outfits.length;fittingIndex=(fittingIndex+delta+count)%count;displayFitting()}
 fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.onclick=()=>turnLook(Number(button.dataset.turn)));

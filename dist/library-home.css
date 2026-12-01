@@ -41,3 +41,24 @@ header #profile{display:block}
 .feature:after{z-index:1;pointer-events:none}
 .feature-copy{position:relative;z-index:2}
 .feature-copy h1{text-transform:none;letter-spacing:-.04em}
+
+.telegram-fullscreen {
+  --screen-top: calc(max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --screen-bottom: calc(max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --screen-left: calc(max(env(safe-area-inset-left), var(--tg-safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+  --screen-right: calc(max(env(safe-area-inset-right), var(--tg-safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
+}
+.telegram-fullscreen body { padding-top:var(--screen-top); padding-inline:var(--screen-left) var(--screen-right); }
+.telegram-fullscreen body nav.library-tabs { padding:4px calc(10px + var(--screen-right)) calc(4px + var(--screen-bottom)) calc(10px + var(--screen-left)); }
+.telegram-fullscreen #vn-menu-toggle,.telegram-fullscreen #vn-wardrobe { top:calc(12px + var(--screen-top)); }
+.telegram-fullscreen #vn-menu-toggle { right:calc(12px + var(--screen-right)); }
+.telegram-fullscreen #vn-wardrobe { right:calc(66px + var(--screen-right)); }
+.telegram-fullscreen dialog:not(#reader) {
+  inset:var(--screen-top) var(--screen-right) var(--screen-bottom) var(--screen-left);
+  max-height:calc(100dvh - var(--screen-top) - var(--screen-bottom) - 16px);
+  max-width:calc(100vw - var(--screen-left) - var(--screen-right) - 16px);
+  overflow-y:auto;
+}
+@media (max-width:700px) and (min-height:551px) {
+  .telegram-fullscreen .has-speaker .vn-dialogue { bottom:max(24px,var(--screen-bottom)); }
+}

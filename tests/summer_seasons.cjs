@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={render(){},save(){},showScene(){},active:1,state:{runs:{1:{step:0,beat:0,truth:0,trust:0,boundary:0}}}};vm.createContext(ctx);
 for(const file of ['app.js','episodes.js','dialogue-data.js','summer-content.js','visual-assets.js','reader.js','summer-branches.js','summer-sequels.js','story-continuations.js']){let s=fs.readFileSync('dist/'+file,'utf8');if(file==='app.js')s=s.split('\nlet state;')[0];if(file==='reader.js')s=s.split('const reader=document')[0];vm.runInContext(s,ctx);}
 vm.runInContext(`
-if(stories[1].scenes.length!==47)throw Error('scene count');
+if(stories[1].scenes.length!==65)throw Error('scene count');
 for(let ep=0;ep<summerEpisodes.length;ep++){
  const r=state.runs[1],start=currentSummerEpisode().start,end=readingEnd();
  for(let step=start;step<end;step++){
@@ -15,10 +15,10 @@ for(let ep=0;ep<summerEpisodes.length;ep++){
  const total=r.truth+r.trust+r.boundary;if(total!==end)throw Error('cumulative scores');
  if(ep<summerEpisodes.length-1)nextSummerEpisode();
 }
-const r=state.runs[1];replaySummerEpisode();if(r.step!==39||r.truth+r.trust+r.boundary!==39)throw Error('replay baseline');
-if(Object.keys(r.decisions).some(k=>Number(k)>=39))throw Error('replay decisions');
+const r=state.runs[1];replaySummerEpisode();if(r.step!==62||r.truth+r.trust+r.boundary!==62)throw Error('replay baseline');
+if(Object.keys(r.decisions).some(k=>Number(k)>=62))throw Error('replay decisions');
 this.counts=summerEpisodes.map(e=>({title:e.title,words:readingFrames[1].slice(e.start,e.end).flat().map(f=>f.text).join(' ').split(/\\s+/).length}));
-`,ctx);console.log(ctx.counts);console.log('PASS: 47 scenes, all responses, cumulative stats, duplicate guard, next episode, replay baseline and choices');
+`,ctx);console.log(ctx.counts);console.log('PASS: 65 scenes, all responses, cumulative stats, duplicate guard, next episode, replay baseline and choices');
 vm.runInContext(`
 for(const route of [0,1]){
  state.runs[1]={step:13,episode:1,truth:9,trust:3,boundary:1};nextSummerEpisode();
@@ -44,7 +44,7 @@ vm.runInContext(`
 active=0;
 for(const choice of [0,1]){
  const run=state.runs[0]={step:13,episode:0,truth:13,trust:0,boundary:0};
- for(let episode=1;episode<=2;episode++){
+ for(let episode=1;episode<cityEpisodes.length;episode++){
   nextSummerEpisode();
   const start=run.step, end=readingEnd();
   if(start!==cityEpisodes[episode].start||end!==cityEpisodes[episode].end)throw Error('city episode boundary');
@@ -56,6 +56,6 @@ for(const choice of [0,1]){
   }
  }
  replaySummerEpisode();
- if(run.step!==16||run.truth+run.trust+run.boundary!==16)throw Error('city replay');
+ if(run.step!==34||run.truth+run.trust+run.boundary!==34)throw Error('city replay');
 }
 `,ctx);

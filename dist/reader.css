@@ -44,3 +44,30 @@
  .visual-reader #choices{gap:8px;margin-top:15px}.visual-reader #choices button{font:13px/1.45 Manrope,system-ui,sans-serif;padding:11px 12px;background:#fffaf24d;border-color:#bca17e66;border-radius:6px;min-height:44px}
 }
 @media(max-width:700px) and (min-height:551px) and (max-height:650px){.vn-dialogue,.has-speaker .vn-dialogue{max-height:52dvh;padding:14px 16px}.visual-reader #story-text{font-size:17px;line-height:1.45}.visual-reader #choices{margin-top:10px}}
+
+#name-dialog {
+  position: fixed;
+  padding: clamp(20px, 5vw, 32px);
+  color: #f3e3c9;
+  background: linear-gradient(150deg, #39202a, #25161c);
+  border: 1px solid #aa8558;
+  border-radius: 6px;
+}
+#name-dialog .eyebrow { clear: none; padding: 12px 48px 0 0; color: #dfc298; }
+#name-dialog .name-close {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ead4ae;
+  font: 26px/1 Georgia, serif;
+}
+#name-dialog #hero-name {
+  background: #211319;
+  color: #fff1d9;
+  border: 1px solid #ab885e;
+  border-radius: 6px;
+}
+#hero-name::placeholder { color: #c5b19e; }
+#name-dialog .name-start { background: #682d36; color: #fff0d6; border-radius: 6px; }
+#name-dialog :focus-visible { outline: 2px solid #e8c48a; outline-offset: 2px; }

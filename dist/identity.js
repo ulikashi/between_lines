@@ -10,7 +10,7 @@ function personalizedText(text){
  return text.replace(aliases[active],(word,index)=>{if(/[\p{L}]/u.test(text[index-1]||'')||/[\p{L}]/u.test(text[index+word.length]||''))return word;if(word==='Леру'||(active===0&&text.slice(0,index).endsWith('Встреть ')))return name.replace(/а$/u,'у').replace(/я$/u,'ю');return name});
 }
 const naming=document.createElement('dialog');naming.id='name-dialog';naming.setAttribute('aria-labelledby','name-title');
-naming.innerHTML=`<form id="name-form"><button type="button" class="name-close" aria-label="Закрыть">Закрыть</button><p class="eyebrow">ВАША ИСТОРИЯ</p><h2 id="name-title">Как вас зовут?</h2><p id="name-context"></p><label for="hero-name">Имя героини</label><input id="hero-name" name="hero-name" maxlength="32" autocomplete="given-name" placeholder="Ваше имя"><p class="name-hint" id="name-hint"></p><button class="name-start" type="submit">Начать историю</button></form>`;
+naming.innerHTML=`<form id="name-form"><button type="button" class="name-close" aria-label="Закрыть">×</button><p class="eyebrow">ВАША ИСТОРИЯ</p><h2 id="name-title">Как вас зовут?</h2><p id="name-context"></p><label for="hero-name">Имя героини</label><input id="hero-name" name="hero-name" maxlength="32" autocomplete="given-name" placeholder="Ваше имя"><p class="name-hint" id="name-hint"></p><button class="name-start" type="submit">Начать историю</button></form>`;
 document.body.append(naming);let pendingStory=null;
 const startReading=play;
 function originalPlay(id){
