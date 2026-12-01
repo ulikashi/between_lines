@@ -4,6 +4,10 @@ function metrics(env,path,data){
  const stats=env.ANALYTICS.get(env.ANALYTICS.idFromName('global'));
  return stats.fetch('https://metrics/'+path,data?{method:'POST',body:JSON.stringify(data)}:{});
 }
+async function visit(env,id){
+ const result=await metrics(env,'visit',{id});
+ if(!result.ok)throw Error('Reader statistics unavailable');
+}
 import {wallet,packs,packFor} from './economy.mjs';
 import {rules} from './rules.mjs';
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -124,7 +128,7 @@ export default {async fetch(request,env){
   if(m?.chat.type==='private'&&/^\/(?:paysupport|support)(?:@\w+)?(?:\s|$)/.test(m.text||'')){
    await telegram(env,'sendMessage',{chat_id:m.chat.id,text:'По вопросам оплаты и возврата напишите @ulikashi. Приложите номер операции из квитанции Telegram и опишите проблему.'});
   }
-  if(m?.chat.type==='private'&&/^\/start(?:@\w+)?(?:\s|$)/.test(m.text||''))await telegram(env,'sendMessage',{chat_id:m.chat.id,text:welcome,reply_markup:{inline_keyboard:[[{text:'Открыть «Между строк»',web_app:{url:url.origin+'/'}}]]}});
+  if(m?.chat.type==='private'&&/^\/start(?:@\w+)?(?:\s|$)/.test(m.text||'')){await visit(env,m.from.id);await telegram(env,'sendMessage',{chat_id:m.chat.id,text:welcome,reply_markup:{inline_keyboard:[[{text:'Открыть «Между строк»',web_app:{url:url.origin+'/'}}]]}});}
   return json({ok:true});
  }
  if(url.pathname==='/api/stars'&&request.method==='POST'){
@@ -164,12 +168,13 @@ export default {async fetch(request,env){
   if(request.method==='GET'){
    const profile=await stub.fetch(request);
    if(!profile.ok)return profile;
-   await metrics(env,'visit',{id:user.id}).catch(()=>{});
+   await visit(env,user.id);
    return json({...await profile.json(),admin:isOwner(env,user)});
   }
   const raw=await request.text();if(raw.length>65536)return json({},413);
   let b;try{b=JSON.parse(raw)}catch{return json({},400)}
   if(!Number.isSafeInteger(b?.version)||!Array.isArray(b.state?.saved)||!b.state.runs||typeof b.state.runs!=='object')return json({},400);
+  await visit(env,user.id);
   return stub.fetch(new Request(request.url,{method:'PUT',body:raw}));
  }
  return env.ASSETS.fetch(request);

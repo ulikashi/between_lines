@@ -35,8 +35,8 @@ import {Analytics} from '../worker/analytics.mjs';
 const db=new DatabaseSync(':memory:');
 const analytics=new Analytics({storage:{sql:{exec(query,...args){
  const rows=db.prepare(query).all(...args);
- return {one:()=>rows[0]};
-}}}});
+ return {one:()=>rows[0],toArray:()=>rows};
+}}}},{READERS:{idFromName:String}});
 const analyticsStub={fetch:(url,opts)=>analytics.fetch(new Request(url,opts))};
 const buyer=101;
 const env={ENABLE_STARS:'true',WEBHOOK_SECRET:'test',BOT_TOKEN:'test',

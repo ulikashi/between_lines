@@ -48,8 +48,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   if(pending?.version===version)state=pending.state;
   else if(p.state)state=p.state;
   state.summerOwnedLooks??=['linen'];state.names??={};
-  last=p.state?JSON.stringify(p.state):'';ready=true;render();status('Облачный профиль');
- }catch{status('Облачный профиль недоступен. Открой приложение заново.')}
+  last=p.state?JSON.stringify(p.state):'';ready=true;render();status('');
+ }catch{status('Не удалось загрузить прогресс. Открой приложение заново.')}
  finally{document.querySelector('main').inert=false}
  setInterval(sync,3000);
 });
@@ -73,12 +73,13 @@ async function showAdminStats(headers){
   heading('Читатели');
   row('Всего аккаунтов',s.total);row('Первый визит за 7 дней',s.newWeek);
   row('Активные · визит за 7 дней',s.active);row('Без визитов от 7 до 30 дней',s.cooling);row('Уснувшие · более 30 дней',s.sleeping);
+  if(s.unknownActivity)row('Дата визита неизвестна',s.unknownActivity);
   heading('Платежи в Telegram Stars');
   row('Платили хотя бы раз',s.buyers);row('Получено, ★',s.gross);row('Возвращено, ★',s.refunds);
   row('Всего после возвратов, ★',s.gross-s.refunds);row('Из них добровольная поддержка, ★',s.donations);
   row('Покупатели Premium',0);
   const note=document.createElement('p');
-  note.textContent='Продажи Premium ещё не открыты. Визиты учитываются при открытии приложения через Telegram. Учёт визитов и платежей ведётся с запуска статистики. Обновлено '+new Date(s.now).toLocaleString('ru-RU')+'.';
+  note.textContent='Продажи Premium ещё не открыты. Всего учтены сохранённые профили и пользователи, запустившие бота с начала учёта. Активность определяется по запуску бота, открытию приложения и сохранению прогресса. Первый визит — первое зафиксированное посещение. Платежи учитываются с запуска статистики. Обновлено '+new Date(s.now).toLocaleString('ru-RU')+'.';
   section.append(note);
  }catch{section.textContent='Не удалось загрузить статистику. Попробуйте обновить.'}
  finally{refresh.disabled=false}
