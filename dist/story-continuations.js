@@ -1,5 +1,5 @@
 // Scene directions refer to locations already painted for the same story.
-const cityEpisodes = [{title:'Приехала вторично',start:0,end:13}];
+const cityEpisodes = [{title:'Вторичный приезд',start:0,end:13}];
 const cityConsequences = [];
 function addEpisode(storyId, title, scenes) {
  const story = stories[storyId];

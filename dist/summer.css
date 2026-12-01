@@ -198,3 +198,19 @@
 }
 
 #summer-finale.city-finale .finale-view {background: center / cover url("assets/city.png");}
+
+/* Whitcomb, October 1958. */
+#summer-finale.city-finale{background:linear-gradient(180deg,#101d2580,#0e1c25f2 70%),url('../assets/backgrounds/city-01-hd.jpg') center top/cover fixed;color:#202b30}
+.city-record{width:min(560px,calc(100% - 32px));margin:clamp(48px,12vh,130px) auto 48px;box-shadow:0 12px 40px #07101899}
+.city-mast{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#20323a;color:#edf0e9;font:12px/1.4 'Courier New',monospace}
+.city-page{background:#e8e7df;padding:clamp(18px,5vw,36px);border-top:4px solid #879a99}
+.city-dateline,.city-decision small,.city-page caption{font:600 12px/1.5 'Courier New',monospace;letter-spacing:.06em;text-transform:uppercase}
+.city-page h2{color:#172830;font:500 clamp(32px,6vw,51px)/1.05 Georgia,serif;margin:12px 0}
+.city-entry{font:18px/1.5 Georgia,serif;margin:18px 0 24px}
+.city-decision{border-left:2px solid #748587;padding-left:12px;font:16px/1.5 Georgia,serif}.city-decision small{display:block}
+#summer-finale.city-finale table{border-collapse:collapse;color:#203238;margin:22px 0;width:100%}
+.city-page caption{text-align:left;border-bottom:2px solid #354b52;padding-bottom:8px}
+#summer-finale.city-finale :is(td,th){color:inherit;text-align:right;font:14px/1.4 'Courier New',monospace;padding:7px 2px;border-bottom:1px solid #aeb8b6}
+#summer-finale.city-finale tbody th{text-align:left;font:16px/1.4 Georgia,serif}
+.city-actions{display:grid;gap:8px}#summer-finale.city-finale button{border:1px solid #566c70;border-radius:0;background:transparent;color:#25383c;outline-offset:2px;box-shadow:none}
+#summer-finale.city-finale button:first-child{background:#253a40;color:#fff}
