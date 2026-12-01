@@ -36,7 +36,7 @@ function cityFinale(run, episode, baseline, actions){
   return `<tr><th scope="row">${label}</th><td>${total}</td><td>+${gain}</td></tr>`;
  }).join('');
  const last=episode.end-1, choice=stories[0].scenes[last][2][run.decisions?.[last]];
- return `<article class="city-record"><header class="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></header>
+ return `<article class="city-record"><div class="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></div>
  <section class="city-page"><p class="city-dateline">Уиткомб / Серия ${(run.episode||0)+1} завершена</p>
  <h2 id="finale-title">${episode.title}</h2><p class="city-entry">${cityCaseNotes[episode.title]||''}</p>
  ${choice?`<p class="city-decision"><small>Твой последний выбор</small>${choice[0]}</p>`:''}
