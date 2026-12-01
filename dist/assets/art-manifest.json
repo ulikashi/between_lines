@@ -168,7 +168,7 @@
       "id": "summer-friend",
       "name": "Подруга",
       "story": 1,
-      "role": "Имя не названо; письмо и видеосвязь",
+      "role": "Имя не названо; письмо и телефонный разговор",
       "variants": [
         {
           "id": "shirt",
@@ -303,7 +303,7 @@
     {
       "id": "city-03",
       "story": 0,
-      "name": "Машина у дома Сомовых",
+      "name": "Машина у дома Кэтрин",
       "file": "assets/backgrounds/city-03-hd.jpg",
       "cell": null,
       "width": 1672,

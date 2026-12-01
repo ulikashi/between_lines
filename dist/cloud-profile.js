@@ -17,13 +17,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   avatar.onload = () => button.replaceChildren(avatar);
   avatar.src = photoUrl;
  }
- button.onclick=()=>{
-  info('<h2></h2><p></p>');
-  const box=document.querySelector('#info-content');
-  box.querySelector('h2').textContent=tg.initDataUnsafe.user?.first_name||'Мой профиль';
-  box.querySelector('p').textContent='Начато историй: '+Object.keys(state.runs).length+' · В избранном: '+state.saved.length;
-  box.append(label);
- };
+ button.onclick=()=>showReaderProfile(label);
  async function sync(){
   if(!ready||busy||JSON.stringify(state)===last)return;
   busy=true;

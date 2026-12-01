@@ -11,9 +11,9 @@ Create ONE full-resolution standalone environment image from ONLY cell row ROW, 
 - city-01: Ночной дождливый перрон; reference `dist/assets/backgrounds/city.png`, row 1, column 1; output `dist/assets/backgrounds/city-01-hd.jpg`.
 - city-02: Выход с вокзала с часами 02:17; reference `dist/assets/backgrounds/city.png`, row 1, column 2; output `dist/assets/backgrounds/city-02-hd.jpg`.
 - city-03: Машина у старого дома; reference `dist/assets/backgrounds/city.png`, row 1, column 3; output `dist/assets/backgrounds/city-03-hd.jpg`.
-- city-04: Кухня Нины, соль на подоконнике; reference `dist/assets/backgrounds/city.png`, row 2, column 1; output `dist/assets/backgrounds/city-04-hd.jpg`.
-- city-05: Ноутбук и семейный архив; reference `dist/assets/backgrounds/city.png`, row 2, column 2; output `dist/assets/backgrounds/city-05-hd.jpg`.
-- city-06: Прихожая квартиры Нины; reference `dist/assets/backgrounds/city.png`, row 2, column 3; output `dist/assets/backgrounds/city-06-hd.jpg`.
+- city-04: Кухня Рут, соль на подоконнике; reference `dist/assets/backgrounds/city.png`, row 2, column 1; output `dist/assets/backgrounds/city-04-hd.jpg`.
+- city-05: Раскрытый семейный альбом, Англия 1958 года; reference `dist/assets/backgrounds/city.png`, row 2, column 2; output `dist/assets/backgrounds/city-05-hd.jpg`.
+- city-06: Прихожая квартиры Рут; reference `dist/assets/backgrounds/city.png`, row 2, column 3; output `dist/assets/backgrounds/city-06-hd.jpg`.
 - city-07: Ночная улица у пекарни и бетонные блоки; reference `dist/assets/backgrounds/city.png`, row 3, column 1; output `dist/assets/backgrounds/city-07-hd.jpg`.
 - city-08: Старый мост и погашенный маяк; reference `dist/assets/backgrounds/city.png`, row 3, column 2; output `dist/assets/backgrounds/city-08-hd.jpg`.
 - city-09: Тот же мост, окно маяка горит; reference `dist/assets/backgrounds/city.png`, row 3, column 3; output `dist/assets/backgrounds/city-09-hd.jpg`.

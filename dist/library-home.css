@@ -1,0 +1,43 @@
+#library[hidden],#frontispiece[hidden]{display:none}
+header:has(#profile){min-height:72px;height:auto;padding-block:10px}
+header .wallet-button{grid-area:1/1;justify-self:start;margin:0;padding:5px 8px;border:1px solid #886140;border-radius:20px;font-size:12px}
+header #profile{display:block}
+#frontispiece{max-width:980px;margin:18px auto 28px}
+.feature{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:end;min-height:clamp(370px,60dvh,590px);border:1px solid #997448;border-radius:18px;background:#27161c;color:#fff0d6}
+.feature-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;z-index:-2}
+.feature:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#1d0c14 1%,#251018ea 24%,#29151b70 55%,transparent 80%);z-index:-1}
+.feature-copy{padding:clamp(20px,4vw,48px);max-width:540px}
+.folio,.feature-place{font:600 11px/1.5 Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#efd7ad}
+.feature-place{margin:18px 0 4px;letter-spacing:.08em}
+.feature-copy h1,.collection-link h2{font:500 clamp(43px,8vw,78px)/.98 'Cormorant Garamond',Georgia,serif;margin:0}
+.feature-copy>p:not([class]),.collection-link p{font-size:14px;line-height:1.55;margin:10px 0 17px}
+.feature-action,.collection-link button{border:1px solid #d5b37d;border-radius:30px;background:#f0d7ab;color:#331822;padding:11px 20px;min-height:44px;font:600 14px Manrope,sans-serif}
+.collection-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 4px;color:#f5dfbd}
+.collection-link h2{font-size:32px}.collection-link p{margin:6px 0;color:#d4beaa}
+.collection-link button{background:transparent;color:#ecd5af;padding:8px;width:44px;flex:none}
+.library .filters{max-width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:14px}
+.filters button.chip{padding:10px 2px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#d9c0a8;flex:none}
+.filters button.selected{color:#ffebc6;border-bottom-color:#dbb47c}
+.library .filter-row{align-items:stretch}
+#info{background:radial-gradient(ellipse at top left,#612c39,transparent 58%),#2b1720;color:#f7e5cd;border:1px solid #a77a52;border-radius:19px;padding:32px 22px 24px;max-height:86dvh;overflow:auto;box-shadow:0 20px 70px #10080dbb}
+#info h2{margin:8px 0 16px;line-height:1.05;overflow-wrap:anywhere}
+#info p,#info small{color:#e2c9b9;line-height:1.5}
+#info .close{color:#f3dec2;border:1px solid #986d61;background:#3e222a;border-radius:50%;width:36px;height:36px;padding:0;line-height:1}
+.identity{display:flex;align-items:center;gap:16px;margin:18px 0}
+.identity h2{min-width:0}.portrait{width:64px;height:64px;flex:none;border:1px solid #ca9967;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#643643;font:32px Georgia}.portrait img{width:100%;height:100%;object-fit:cover}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.account-grid>div{display:grid;justify-items:start;gap:3px;padding:14px;border:1px solid #795546;border-radius:12px;background:linear-gradient(135deg,#59323a,#362129);font-size:13px}
+.account-grid strong{font:36px/1 Georgia;color:#ffe9c9}
+.wallet-grid .currency-icon{width:49px;height:49px;margin:0 0 5px}
+.account-line{display:grid;gap:4px;padding:12px 0;border-top:1px solid #755044;font-size:14px}
+.account-line span,.profile-story{color:#ddc4b4}.profile-story{background:none;border:0;text-align:left;padding:4px 0;font:inherit}
+.purchase-terms{display:block;font-size:12px;line-height:1.5;color:#e0caba;margin:8px 0 14px}
+#info .pack{display:flex;align-items:center;width:100%;border:1px solid #a27b59;border-radius:12px;padding:10px 14px;margin-top:8px;background:#513039;color:#fff0d8;font:inherit}
+.pack b{margin-left:auto;color:#f6d798}.pack:disabled{opacity:.68}
+@media(min-width:700px){.feature-art{object-position:center 30%}.feature:after{background:linear-gradient(90deg,#200d16ef, #25131cb0 45%,transparent 85%)}}
+@media(max-width:700px){body nav.library-tabs{gap:2px;justify-content:space-evenly}.library-tabs .nav{font-size:11px;padding-inline:3px}.library .filters{justify-content:flex-start}.feature-copy h1{font-size:clamp(40px,11vw,62px)}}
+.feature{padding:0}
+.feature-art{z-index:0}
+.feature:after{z-index:1;pointer-events:none}
+.feature-copy{position:relative;z-index:2}
+.feature-copy h1{text-transform:none;letter-spacing:-.04em}
