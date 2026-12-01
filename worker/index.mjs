@@ -1,3 +1,9 @@
+export {Analytics} from './analytics.mjs';
+function isOwner(env,user){return String(user.id)===env.ADMIN_ID}
+function metrics(env,path,data){
+ const stats=env.ANALYTICS.get(env.ANALYTICS.idFromName('global'));
+ return stats.fetch('https://metrics/'+path,data?{method:'POST',body:JSON.stringify(data)}:{});
+}
 import {wallet,packs,packFor} from './economy.mjs';
 import {rules} from './rules.mjs';
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -106,6 +112,8 @@ export default {async fetch(request,env){
     const profile=env.READERS.get(env.READERS.idFromName(String(buyer)));
     const credited=await profile.fetch('https://profile/'+(m.refunded_payment?'refund':'credit'),{method:'POST',body:JSON.stringify({...payment,pack})});
     if(!credited.ok)throw Error('Payment storage unavailable');
+    const tracked=await metrics(env,'payment',{charge:payment.telegram_payment_charge_id,buyer,amount:payment.total_amount,kind:pack?'shop':'support',refund:!!m.refunded_payment});
+    if(!tracked.ok)throw Error('Payment metrics unavailable');
    }
   }
   const refund=m?.text?.match(/^\/refund (\d+) ([A-Za-z0-9_-]+)$/);
@@ -141,12 +149,24 @@ export default {async fetch(request,env){
   const result=await stub.fetch('https://profile/wallet',{method:'POST',body:JSON.stringify({item,unlimited:env.TESTER_ID?String(user.id)===env.TESTER_ID:user.username?.toLowerCase()==='ulikashi'})});
   return json({...await result.json(),packs:env.ENABLE_STARS==='true'?packs:{}},result.status);
  }
+ if(url.pathname==='/api/admin'){
+  const user=await authenticate(request.headers.get('X-Telegram-Init-Data')||'',env.BOT_TOKEN);
+  if(!user||!isOwner(env,user))return json({},user?403:401);
+  if(request.method!=='GET')return json({},405);
+  const summary=await metrics(env,'summary');
+  return json(await summary.json(),summary.status);
+ }
  if(url.pathname==='/api/profile'){
   if(!['GET','PUT'].includes(request.method))return json({},405);
   const user=await authenticate(request.headers.get('X-Telegram-Init-Data')||'',env.BOT_TOKEN);
   if(!user)return json({},401);
   const stub=env.READERS.get(env.READERS.idFromName(String(user.id)));
-  if(request.method==='GET')return stub.fetch(request);
+  if(request.method==='GET'){
+   const profile=await stub.fetch(request);
+   if(!profile.ok)return profile;
+   await metrics(env,'visit',{id:user.id}).catch(()=>{});
+   return json({...await profile.json(),admin:isOwner(env,user)});
+  }
   const raw=await request.text();if(raw.length>65536)return json({},413);
   let b;try{b=JSON.parse(raw)}catch{return json({},400)}
   if(!Number.isSafeInteger(b?.version)||!Array.isArray(b.state?.saved)||!b.state.runs||typeof b.state.runs!=='object')return json({},400);

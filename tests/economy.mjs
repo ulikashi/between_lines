@@ -30,8 +30,17 @@ assert.deepEqual([data.get('wallet').marks,data.get('wallet').pearls,data.get('s
 import worker from '../worker/index.mjs';
 import {packs,packFor} from '../worker/economy.mjs';
 const replies=[];
+import {DatabaseSync} from 'node:sqlite';
+import {Analytics} from '../worker/analytics.mjs';
+const db=new DatabaseSync(':memory:');
+const analytics=new Analytics({storage:{sql:{exec(query,...args){
+ const rows=db.prepare(query).all(...args);
+ return {one:()=>rows[0]};
+}}}});
+const analyticsStub={fetch:(url,opts)=>analytics.fetch(new Request(url,opts))};
 const buyer=101;
 const env={ENABLE_STARS:'true',WEBHOOK_SECRET:'test',BOT_TOKEN:'test',
+ ANALYTICS:{idFromName:String,get:()=>analyticsStub},
  READERS:{idFromName:String,get:id=>{assert.equal(id,String(buyer));return {fetch:(url,options)=>profile.fetch(new Request(url,options))}}}};
 const webhook=update=>worker.fetch(new Request('https://test/telegram/update',{
  method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':'test'},body:JSON.stringify(update)
@@ -63,3 +72,14 @@ for(const [item,status,marks] of [
  assert.equal(rules.buy(oldWallet,item,now,false),status);
  assert.equal(oldWallet.marks,marks);
 }
+
+const summary=async()=>await (await analyticsStub.fetch('https://metrics/summary')).json();
+assert.equal((await summary()).gross,75);
+assert.equal((await summary()).buyers,1);
+for(let i=0;i<2;i++)await analyticsStub.fetch('https://metrics/visit',{method:'POST',body:JSON.stringify({id:buyer})});
+assert.equal((await summary()).active,1);
+for(let i=0;i<2;i++)await webhook({message:{chat:{id:buyer},refunded_payment:{
+ currency:'XTR',invoice_payload:'shop:101:marks-3-v1',total_amount:25,telegram_payment_charge_id:'test-marks-3-v1'
+}}});
+assert.equal((await summary()).refunds,25);
+assert.equal((await worker.fetch(new Request('https://test/api/admin'),env)).status,401);
