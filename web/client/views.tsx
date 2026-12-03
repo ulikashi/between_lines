@@ -118,32 +118,49 @@ function Arrow() {
   return <svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor"><path d="M1 8h15m-6-6 6 6-6 6"/></svg>
 }
 
+function GoalRing({count,goal}:{count:number,goal:number}) {
+  return <svg className="goal-ring" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44"/>
+    {count>0 && <circle cx="50" cy="50" r="44" pathLength="100" strokeDasharray={Math.min(count/goal,1)*100+' 100'} />}
+  </svg>
+}
+
+function GoalEditor({goal,save}:{goal:number,save:(value:number)=>void}) {
+  const [editing,edit]=useState(false)
+  const [draft,setDraft]=useState(String(goal))
+  if (!editing) return <button className="goal-edit" onClick={()=>{setDraft(String(goal));edit(true)}}>Изменить цель</button>
+  return <form className="goal-form" onSubmit={event=>{
+    event.preventDefault()
+    const value=Number(draft)
+    if(Number.isSafeInteger(value) && value>0){edit(false);save(value)}
+  }}><label>Серий в день <input autoFocus aria-label="Серий в день" type="number" step="1" min="1" max={Number.MAX_SAFE_INTEGER} required inputMode="numeric" value={draft} onChange={e=>setDraft(e.target.value)}/></label>
+  <button>Сохранить</button><button type="button" onClick={()=>edit(false)}>Отмена</button></form>
+}
+
 export function feature(container: Element, story: Story, run: Progress | undefined, image: string,
   days: {label:string,count:number}[], goal:number, setGoal:(goal:number)=>void,
   openLibrary:()=>void, openBalance:()=>void, openShop:()=>void) {
   const today=days[6].count
   const total=days.reduce((sum,d)=>sum+d.count,0)
-  const peak=Math.max(1,...days.map(d=>d.count))
   paint(container, <>
-    <article className="reading-slip">
-      <img src={image} alt="" />
+    <article className="reading-slip" style={{backgroundImage:`linear-gradient(0deg,#170f17 0%,#20151ba6 42%,transparent 87%),url(${image})`}}>
       <div><p className="folio">{run ? 'Твоя закладка' : 'Первая история'}</p>
       <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((run.episode ?? 0)+1) : story.place}</p>
       <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
         {run ? 'Продолжить' : 'Об истории'}</button></div>
     </article>
+    <section className="reading-week"><h2>Сегодня прочитано</h2>
+      <div className="today-goal"><GoalRing count={today} goal={goal}/><div><b>{today}</b><small>из {goal}</small></div></div>
+      <p>{today>=goal ? 'Цель на день достигнута' : 'Завершённые серии'}</p>
+      <GoalEditor goal={goal} save={setGoal}/>
+      <div className="week-heading">Последние 7 дней <b>Серий: {total}</b></div>
+      <div className="week-days">{days.map((day,i)=><div key={i}><span><GoalRing count={day.count} goal={goal}/><b>{day.count}</b></span><small>{day.label}</small></div>)}</div>
+    </section>
     <button className="balance-slip" onClick={openBalance}><strong>Баланс</strong>
       <span><Currency kind="bookmark"/><b id="home-marks">—</b><small>Билеты</small></span>
       <span><Currency kind="pearl"/><b id="home-pearls">—</b><small>Жемчужины</small></span></button>
     <button className="home-shop" onClick={openShop}><svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor"><path d="m6 18 4-10h22l4 10M8 20v15h26V20M5 18q3 8 8 0 4 8 8 0 4 8 8 0 4 8 8 0M16 35V24h9v11"/></svg>
       <span><strong>Лавка</strong><small>Наборы билетов и жемчужин за звёзды</small></span><Arrow/></button>
-    <section className="reading-week"><h2>Твоя неделя чтения</h2>
-      <p>Серий сегодня <b>{today}</b> · За 7 дней <b>{total}</b></p>
-      <div className="week-bars">{days.map((d,i)=><div key={i}><b>{d.count}</b><i style={{height:3+30*d.count/peak}}/><small>{d.label}</small></div>)}</div>
-      <label>Цель на день <select value={goal} onChange={e=>setGoal(Number(e.target.value))}><option value={1}>1 серия</option><option value={2}>2 серии</option><option value={3}>3 серии</option></select></label>
-      <progress aria-label="Выполнение цели на день" value={Math.min(today,goal)} max={goal}/>
-      <small>{today>=goal ? 'Цель на сегодня достигнута' : 'Каждая впервые дочитанная серия приближает к цели.'}</small>
-    </section>
     <div className="collection-link"><div><h2>Коллекция историй</h2><p>Все истории, жанры и поиск.</p></div>
       <button aria-label="Открыть коллекцию историй" onClick={openLibrary}><Arrow/></button></div>
   </>)
@@ -251,9 +268,14 @@ function WalletView({shop, available, giftToday, wallet, next, message, missing,
       <label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Принимаю условия покупки. Набор зачисляется на этот аккаунт после оплаты. Поддержка и возвраты — /paysupport в боте.</label>
       <button className="pack" disabled={!accepted || busy} onClick={async()=>{setBusy(true);try{await purchase(selected)}finally{setBusy(false)}}}>Перейти к оплате</button>
       <button className="story-details" disabled={busy} onClick={()=>{select('');setAccepted(false)}}>Выбрать другой набор</button></> :
-      <>{packs.map(([sku,p])=><button className="pack" key={sku} disabled={!available} onClick={()=>select(sku)}>
+      <>{packs.map(([sku,p])=>{
+        const kind=p.marks?'marks':'pearls'
+        const base=packs.map(([,item])=>item).filter(item=>item[kind]).sort((a,b)=>a[kind]!-b[kind]!)[0]
+        const equivalent=base.stars * p[kind]! / base[kind]!
+        const discount=Math.round(100*(1-p.stars/equivalent))
+        return <button className="pack" key={sku} disabled={!available} onClick={()=>select(sku)}>
         <Currency kind={p.marks?'bookmark':'pearl'}/><span>{p.marks?'Билеты':'Жемчужины'} · {p.marks || p.pearls}
-        {(p.marks===12 || p.pearls===140) && <small className="pack-saving">На 20% дешевле за штуку</small>}</span><b>{p.stars} звёзд</b></button>)}
+        {discount>0 && <small className="pack-saving">−{discount}%</small>}</span><b>{discount>0 && <del aria-label={"Цена в малых наборах: "+equivalent+" звёзд"}>{equivalent}</del>}{p.stars} звёзд</b></button>})}
       {!available && <p>Для покупки открой лавку в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота</a></p>}</>}</>
   return <><div className="folio">Кошелёк читателя</div><h2>Баланс</h2><div className="account-grid wallet-grid">
     <div><Currency kind="bookmark"/><strong>{wallet?.unlimited ? '∞' : wallet?.marks ?? '—'}</strong><b>Билеты</b><small>Для новых серий</small></div>
