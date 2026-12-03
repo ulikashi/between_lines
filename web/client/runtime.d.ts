@@ -15,7 +15,11 @@ interface ReaderStory {
   description: string
   scenes: [string, string, [string,Trait][]][]
 }
+declare function readingEnd(): number
 interface SavedLibrary {
+  lastStory?: number
+  goal?: number
+  finishes?: Record<string,string>
   saved: number[]
   runs: Record<number, ReadingProgress>
 }

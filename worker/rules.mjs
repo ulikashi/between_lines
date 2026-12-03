@@ -65,6 +65,10 @@ const economyRules = (() => {
   w.owned.push(id);
   return 200;
  }
- return {create,refresh,claimGift,buy,prices,cap,interval};
+ const packs={
+  "marks-3-v1":{marks:3,pearls:0,stars:25}, "marks-12-v1":{marks:12,pearls:0,stars:80},
+  "pearls-35-v1":{marks:0,pearls:35,stars:50}, "pearls-140-v1":{marks:0,pearls:140,stars:160}
+ };
+ return {packs,create,refresh,claimGift,buy,prices,cap,interval};
 })();
 export {economyRules as rules};

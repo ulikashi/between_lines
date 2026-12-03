@@ -40,7 +40,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   if(p.admin)button.onclick=()=>{
    showReaderProfile(label);
    const open=document.createElement('button');
-   open.className='feature-action';open.textContent='Статистика приложения →';
+   open.className='feature-action';open.textContent='Статистика приложения';
    $('#info-content').append(open);
    open.onclick=()=>showAdminStats(headers);
   };

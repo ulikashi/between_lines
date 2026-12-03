@@ -138,7 +138,7 @@ export default {async fetch(request,env){
   if(!user)return json({},401);
   const {sku}=await request.json();
   if(!Object.hasOwn(packs,sku))return json({},400);
-  const p=packs[sku],label=p.marks?p.marks+' 🔖':p.pearls+' 🦪';
+  const p=packs[sku],label=p.marks?'Билеты · '+p.marks:'Жемчужины · '+p.pearls;
   return json({url:await telegram(env,'createInvoiceLink',{title:label,description:'Пополнение в «Между строк». Помощь и возвраты — /paysupport в боте.',payload:'shop:'+user.id+':'+sku,provider_token:'',currency:'XTR',prices:[{label,amount:p.stars}]})});
  }
  if(url.pathname==='/api/wallet'){

@@ -34,12 +34,23 @@ function newRun(readSequence: number): ReadingProgress {
 }
 function play(id: number, readSequence = 0) {
   active = id
+  state.lastStory = id
   state.runs[id] ??= newRun(readSequence)
   save()
   showScene()
   if (!readerDialog.open) readerDialog.showModal()
   document.body.style.overflow = 'hidden'
   requestAnimationFrame(() => { readerDialog.scrollTop = state.runs[id].scroll ?? 0 })
+}
+function recordFinishedEpisode() {
+  const run = state.runs[active]
+  if (run.step !== readingEnd()) return
+  const key = active + '/' + (run.episode ?? 0)
+  state.finishes ??= {}
+  state.finishes[key] ??= localDay(new Date())
+}
+function localDay(date: Date) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-')
 }
 function showScene() { renderReadingScene() }
 function closeReader() {
@@ -56,6 +67,7 @@ function choose(index: number) {
   const choice = stories[active].scenes[run.step][2][index]
   run[choice[1]]++
   run.step++
+  recordFinishedEpisode()
   run.beat = run.scroll = 0
   save()
   showScene()

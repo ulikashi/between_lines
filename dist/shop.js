@@ -49,6 +49,7 @@ function showDailyGift(){
 function updateBalance(){
  const w=balance;
  const marks=w.unlimited?'∞':w.marks, pearls=w.unlimited?'∞':w.pearls;
+ if($('#home-marks')){ $('#home-marks').textContent=marks; $('#home-pearls').textContent=pearls; }
  walletButton.innerHTML='<span>'+marks+currencyIcon('bookmark')+'</span><span>'+pearls+currencyIcon('pearl')+'</span>';
  walletButton.setAttribute('aria-label','Баланс и магазин. Билеты: '+marks+', жемчужины: '+pearls);
 }
@@ -62,17 +63,20 @@ async function spend(item,then){
  }catch{showWallet('Не удалось проверить баланс. Попробуй ещё раз.')}
  finally{walletBusy=false}
 }
-function showWallet(message='', missing){
+async function openShop(){
+ try{await walletRequest();showWallet('',null,true)}catch{showWallet('Не удалось загрузить лавку.',null,true)}
+}
+function showWallet(message='', missing, shop=false){
  const w=balance;
  const minutes=w?.next?Math.max(0,Math.ceil((w.next-Date.now()-serverOffset)/60000)):0;
  const next = minutes && !w?.unlimited ? 'Следующий через '+Math.floor(minutes/60)+' ч '+minutes%60+' мин' : 'До 3 билетов в запасе';
  info('');
- ReaderViews.wallet($('#info-content'), {wallet:w, giftToday:!!w?.giftDay && w.giftDay===new Date(Date.now()+serverOffset+3*3600000).toISOString().slice(0,10), next, message, missing, purchase:async sku=>{
+ ReaderViews.wallet($('#info-content'), {shop,available:!!shopTelegram && !!Object.keys(w?.packs || {}).length,wallet:shop && !shopTelegram ? {...w,packs:economyRules.packs} : w, giftToday:!!w?.giftDay && w.giftDay===new Date(Date.now()+serverOffset+3*3600000).toISOString().slice(0,10), next, message, missing, purchase:async sku=>{
    try{
     const r=await fetch('/api/stars',{method:'POST',headers:{'X-Telegram-Init-Data':shopTelegram,'Content-Type':'application/json'},body:JSON.stringify({sku})});
     if(!r.ok)throw Error();
     window.Telegram.WebApp.openInvoice((await r.json()).url,async status=>{try{await walletRequest();showWallet(status==='paid'?'Оплата прошла. Зачисление может занять несколько секунд.':status==='pending'?'Telegram обрабатывает оплату.':'')}catch{showWallet('Проверь баланс после подключения.')}});
-   }catch{showWallet('Не удалось открыть счёт.')}
+   }catch{showWallet('Не удалось открыть счёт.',null,true)}
  }});
 }
 walletButton.onclick=async()=>{try{await walletRequest();showWallet()}catch{showWallet('Баланс временно недоступен.')}};

@@ -114,29 +114,38 @@ export function applicationShell(container: Element) {
   </>)
 }
 
-export function feature(container: Element, story: Story, run: Progress | undefined, image: string, openLibrary: () => void, openShop: () => void) {
+function Arrow() {
+  return <svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor"><path d="M1 8h15m-6-6 6 6-6 6"/></svg>
+}
+
+export function feature(container: Element, story: Story, run: Progress | undefined, image: string,
+  days: {label:string,count:number}[], goal:number, setGoal:(goal:number)=>void,
+  openLibrary:()=>void, openBalance:()=>void, openShop:()=>void) {
+  const today=days[6].count
+  const total=days.reduce((sum,d)=>sum+d.count,0)
+  const peak=Math.max(1,...days.map(d=>d.count))
   paint(container, <>
-    <article className="feature"><img className="feature-art" src={image} alt="" />
-      <div className="feature-copy">
-        <p className="folio">{run ? 'Твоя закладка · Серия '+((run.episode ?? 0)+1) : 'История для первого знакомства'}</p>
-        <p className="feature-place">{story.place}</p><h1 id="feature-title">{story.title}</h1>
-        <p>{story.description}</p>
-        <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
-          {run ? 'Продолжить чтение' : 'Заглянуть в историю'} →</button>
-      </div>
+    <article className="reading-slip">
+      <img src={image} alt="" />
+      <div><p className="folio">{run ? 'Твоя закладка' : 'Первая история'}</p>
+      <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((run.episode ?? 0)+1) : story.place}</p>
+      <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
+        {run ? 'Продолжить' : 'Об истории'}</button></div>
     </article>
-    <button className="home-shop" onClick={openShop}>
-      <span className="shop-star" aria-hidden="true">✦</span>
-      <span><strong>Лавка читателя</strong><small>Билеты и жемчужины за Telegram Stars</small></span>
-      <span aria-hidden="true">→</span>
-    </button>
-    <section className="mood-picker" aria-labelledby="mood-title">
-      <h2 id="mood-title">Куда перенесёмся сегодня?</h2>
-      <div>{['В туманный Уиткомб', 'На побережье Лигурии', 'На лунную станцию'].map((place, id) =>
-        <button key={place} data-preview={id}>{place} <span aria-hidden="true">↗</span></button>)}</div>
+    <button className="balance-slip" onClick={openBalance}><strong>Баланс</strong>
+      <span><Currency kind="bookmark"/><b id="home-marks">—</b><small>Билеты</small></span>
+      <span><Currency kind="pearl"/><b id="home-pearls">—</b><small>Жемчужины</small></span></button>
+    <button className="home-shop" onClick={openShop}><svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor"><path d="m6 18 4-10h22l4 10M8 20v15h26V20M5 18q3 8 8 0 4 8 8 0 4 8 8 0 4 8 8 0M16 35V24h9v11"/></svg>
+      <span><strong>Лавка</strong><small>Наборы билетов и жемчужин за звёзды</small></span><Arrow/></button>
+    <section className="reading-week"><h2>Твоя неделя чтения</h2>
+      <p>Серий сегодня <b>{today}</b> · За 7 дней <b>{total}</b></p>
+      <div className="week-bars">{days.map((d,i)=><div key={i}><b>{d.count}</b><i style={{height:3+30*d.count/peak}}/><small>{d.label}</small></div>)}</div>
+      <label>Цель на день <select value={goal} onChange={e=>setGoal(Number(e.target.value))}><option value={1}>1 серия</option><option value={2}>2 серии</option><option value={3}>3 серии</option></select></label>
+      <progress aria-label="Выполнение цели на день" value={Math.min(today,goal)} max={goal}/>
+      <small>{today>=goal ? 'Цель на сегодня достигнута' : 'Каждая впервые дочитанная серия приближает к цели.'}</small>
     </section>
     <div className="collection-link"><div><h2>Коллекция историй</h2><p>Все истории, жанры и поиск.</p></div>
-      <button aria-label="Открыть коллекцию историй" onClick={openLibrary}>→</button></div>
+      <button aria-label="Открыть коллекцию историй" onClick={openLibrary}><Arrow/></button></div>
   </>)
 }
 
@@ -149,7 +158,7 @@ function Card({story, saved, image}: {story: Story, saved: boolean, image: strin
       </button></div>
     <h3><button className="preview-name" data-preview={story.id}>{story.title}</button></h3>
     <div className="story-summary"><p>{story.description}</p><button className="story-details" data-preview={story.id}>
-      Открыть историю <span aria-hidden="true">→</span>
+      Открыть историю <Arrow/>
     </button></div>
   </article>
 }
@@ -223,29 +232,36 @@ export function profile(container: Element, user: TelegramUser | undefined, stat
       <div><strong>{state.saved.length}</strong>В избранном</div></div>
     <div className="account-line"><b>Подписка Premium</b><span>Не подключена</span></div>
     <div className="account-line"><b>{run ? 'Твоя закладка' : 'Первая история'}</b>
-      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((run.episode ?? 0)+1)} →</button></div></>)
+      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((run.episode ?? 0)+1)} <Arrow/></button></div></>)
 }
 
 interface Pack {marks?: number, pearls?: number, stars: number}
 interface Wallet {marks: number, pearls: number, unlimited?: boolean, packs?: Record<string, Pack>}
-function WalletView({giftToday, wallet, next, message, missing, purchase}: {
-  giftToday: boolean, wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
+function WalletView({shop, available, giftToday, wallet, next, message, missing, purchase}: {
+  shop:boolean, available:boolean, giftToday: boolean, wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
 }) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const packs = Object.entries(wallet?.packs ?? {})
+  const [selected, select]=useState('')
+  const pack=wallet?.packs?.[selected]
+  if(shop) return <><h2>Лавка</h2>{message && <p role="status">{message}</p>}
+    {pack ? <><h3>{pack.marks ? 'Билеты' : 'Жемчужины'} · {pack.marks || pack.pearls}</h3>
+      <p>Стоимость в звёздах: {pack.stars}</p>
+      <label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Принимаю условия покупки. Набор зачисляется на этот аккаунт после оплаты. Поддержка и возвраты — /paysupport в боте.</label>
+      <button className="pack" disabled={!accepted || busy} onClick={async()=>{setBusy(true);try{await purchase(selected)}finally{setBusy(false)}}}>Перейти к оплате</button>
+      <button className="story-details" disabled={busy} onClick={()=>{select('');setAccepted(false)}}>Выбрать другой набор</button></> :
+      <>{packs.map(([sku,p])=><button className="pack" key={sku} disabled={!available} onClick={()=>select(sku)}>
+        <Currency kind={p.marks?'bookmark':'pearl'}/><span>{p.marks?'Билеты':'Жемчужины'} · {p.marks || p.pearls}
+        {(p.marks===12 || p.pearls===140) && <small className="pack-saving">На 20% дешевле за штуку</small>}</span><b>{p.stars} звёзд</b></button>)}
+      {!available && <p>Для покупки открой лавку в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота</a></p>}</>}</>
   return <><div className="folio">Кошелёк читателя</div><h2>Баланс</h2><div className="account-grid wallet-grid">
     <div><Currency kind="bookmark"/><strong>{wallet?.unlimited ? '∞' : wallet?.marks ?? '—'}</strong><b>Билеты</b><small>Для новых серий</small></div>
     <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>
     {message && <p role="status">{message}{missing && <Currency kind={missing}/>}</p>}
     <div className="account-line"><b>Билет каждые 4 часа</b><span>{next}</span></div>
     <div className="account-line"><b>Подарок за вход</b><span>{giftToday ? 'Сегодня начислено' : 'Каждый день'} · 3 жемчужины и 1 билет</span></div>
-    {wallet && !packs.length && <p>Покупки за звёзды доступны в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота ↗</a></p>}
-    {packs.length > 0 && <><h3>Пополнить баланс</h3><label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)}/> Принимаю условия покупки: выбранное количество зачисляется на этот аккаунт после оплаты. Помощь и возвраты — /paysupport в боте.</label></>}
-    {packs.map(([sku,p]) => <button key={sku} className="pack" disabled={!accepted || busy} onClick={async () => {
-      setBusy(true)
-      try { await purchase(sku) } finally { setBusy(false) }
-    }}>{p.marks || p.pearls}<Currency kind={p.marks ? 'bookmark' : 'pearl'}/><b>{p.stars} ★</b></button>)}</>
+    </>
 }
 export function wallet(container: Element, props: Parameters<typeof WalletView>[0]) {
   paint(container, <WalletView {...props}/>)

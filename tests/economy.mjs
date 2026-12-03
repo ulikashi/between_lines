@@ -76,7 +76,7 @@ for(const [item,status,marks] of [
 }
 
 const summary=async()=>await (await analyticsStub.fetch('https://metrics/summary')).json();
-assert.equal((await summary()).gross,75);
+assert.equal((await summary()).gross,315);
 assert.equal((await summary()).buyers,1);
 for(let i=0;i<2;i++)await analyticsStub.fetch('https://metrics/visit',{method:'POST',body:JSON.stringify({id:buyer})});
 assert.equal((await summary()).active,1);

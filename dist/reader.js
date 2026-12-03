@@ -209,7 +209,7 @@ function advanceReading(){
  if(!reader.open||readingMenu.open)return;
  const run=state.runs[active];
  if(run.step>=(typeof readingEnd==='function'?readingEnd():stories[active].scenes.length))return;
- if(run.pendingChoice){if(run.beat<summerBranchFrames(run).length-1){run.beat++;}else{run.pendingChoice=false;run.step++;run.beat=0;}save();showScene();return;}
+ if(run.pendingChoice){if(run.beat<summerBranchFrames(run).length-1){run.beat++;}else{run.pendingChoice=false;run.step++;recordFinishedEpisode();run.beat=0;}save();showScene();return;}
  if(run.beat<sceneFramesForRun(run).length-1){run.beat++;showScene();}
 }
 const readingStage=$('.vn-stage');

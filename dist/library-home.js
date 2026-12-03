@@ -10,11 +10,20 @@ function openHome() {
  renderFeature();
 }
 function featuredStory() {
- return stories.find(story => state.runs[story.id]) || stories[0];
+ return stories.find(story => story.id === state.lastStory && state.runs[story.id]) || stories.find(story => state.runs[story.id]) || stories[0];
 }
 function renderFeature() {
  const story = featuredStory();
- ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], imageUrl(story), () => $('[data-view="all"]').click(), () => walletButton.click());
+ const totals = Object.values(state.finishes || {});
+ const days = Array.from({length:7}, (_, index) => {
+   const date = new Date();
+   date.setDate(date.getDate()-6+index);
+   return {label:date.toLocaleDateString('ru',{weekday:'short'}), count:totals.filter(day=>day===localDay(date)).length};
+ });
+ ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], imageUrl(story), days, state.goal || 1,
+   goal => {state.goal=goal;save();renderFeature()}, () => $('[data-view="all"]').click(),
+   () => walletButton.click(), () => openShop());
+ if(document.querySelector('.wallet-button') && balance) updateBalance();
 }
 function showReaderProfile(status) {
  const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
