@@ -335,7 +335,7 @@ export function nameForm(container: Element) {
 
 type Stat = 'truth' | 'trust' | 'boundary'
 interface EpisodeResult {
-  moon: boolean
+  traits: { key: Stat, label: string, icon: string, detail: string }[]
   city: boolean
   story: string
   title: string
@@ -354,16 +354,14 @@ export function finale(container: Element, result: EpisodeResult) {
     {result.next && <button id="episode-next" onClick={result.next}>Следующая серия · 1 <Currency kind="bookmark"/></button>}
     <button id="episode-replay" onClick={result.replay}>Пройти серию заново · 1 <Currency kind="bookmark"/></button>
     <button id="episode-home" onClick={result.home}>На главный экран</button></>
-  const stats: [Stat,string][] = result.moon
-    ? [['truth','Системный анализ'],['trust','Связь с экипажем'],['boundary','Автономность']]
-    : city
-    ? [['truth','Наблюдательность'],['trust','Доверие к людям'],['boundary','Решительность']]
-    : [['trust','Мягкость'],['truth','Честность'],['boundary','Опора на себя']]
-  const rows = stats.map(([key,label]) => ({key,label,total:totals[key] ?? 0,gain:(totals[key] ?? 0)-(baseline[key] ?? 0)}))
+  const rows = result.traits.map(trait => {
+    const total = totals[trait.key] ?? 0
+    return {...trait, total, gain: total - (baseline[trait.key] ?? 0)}
+  })
   paint(container, <div className="finale-postcard"><section className="finale-letter">
       <p className="finale-kicker">Серия {number} завершена</p><h2 id="finale-title">{title}</h2>
       <div className="finale-stats" aria-label="Характер героини">{rows.map(s=><div key={s.key} className="finale-stat">
-        <img className="stat-icon" src={'assets/ornaments/stat-'+s.key+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
+        <img className="stat-icon" src={'assets/traits/'+s.icon+'.svg'} alt=""/><span className="stat-label">{s.label}<small>{s.detail}</small></span>
         <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>
         <span className="stat-gain" aria-label={'За серию плюс '+s.gain}>(+{s.gain})</span></div>)}</div>
       {city && note && <details className="finale-case"><summary>Запись из Уиткомба</summary><p>{note}</p>{decision && <p>Твой последний выбор · {decision}</p>}</details>}

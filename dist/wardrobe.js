@@ -96,7 +96,6 @@ function wearLook(){
  const index=fittingIndex,step=run.step;
  spend(fittingEntry().outfits[index][0],()=>{
  if(!fittingRoom.open||run.step!==step||run.outfits?.[step]!=null)return;
- if(index>0)run.boundary=(run.boundary||0)+index+1;
  run.outfits??={};
  run.outfits[run.step]=index;
  run.equippedLook=selectedLook(run,run.step)[0];
@@ -133,8 +132,8 @@ summerSceneFrames=function(run){
   return frames.map((frame,index)=>index===0?{...frame,figure:'summer-heroine'}:frame).concat(outfitReaction(run));
  }
  if(run.step===14){
-  const confident=(run.boundary||0)>=5;
-  return [...frames,...(confident?[H('Мне нужен прямой номер. Если копия не придёт, кому я смогу позвонить?'),P('Попросите у телефонистки гостиницу «Аврора». Я оставлю у портье своё имя.'),N('Элена ждёт, пока ты запишешь название гостиницы на обороте билета. Теперь следующий разговор можешь начать ты сама.')]:[N('Ты хочешь попросить прямой номер, но Элену уже зовут из зала. На листке остаётся общий адрес фестиваля. Придётся ждать её письма.')])];
+  const knowsTheBusiness=(run[summerTrait.business]||0)>=5;
+  return [...frames,...(knowsTheBusiness?[H('Мне нужен прямой номер. Если копия не придёт, кому я смогу позвонить?'),P('Попросите у телефонистки гостиницу «Аврора». Я оставлю у портье своё имя.'),N('Элена ждёт, пока ты запишешь название гостиницы на обороте билета. Теперь следующий разговор можешь начать ты сама.')]:[N('Ты хочешь попросить прямой номер, но Элену уже зовут из зала. На листке остаётся общий адрес фестиваля. Придётся ждать её письма.')])];
  }
  return frames;
 };

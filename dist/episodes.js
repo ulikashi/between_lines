@@ -1,3 +1,24 @@
+// Story-specific rewards use the three existing save slots to preserve accumulated points.
+const cityTrait = { skepticism: 'truth', loyalty: 'trust', sixthSense: 'boundary' };
+const summerTrait = { voice: 'truth', zest: 'trust', business: 'boundary' };
+const moonTrait = { ingenuity: 'truth', humanism: 'trust', training: 'boundary' };
+const storyTraits = [
+  [
+    {key:cityTrait.skepticism, label:'Скептицизм', icon:'city-evidence', detail:'Сверяешь даты, проверяешь показания.'},
+    {key:cityTrait.sixthSense, label:'Чутьё на незримое', icon:'city-beacon', detail:'Откликаешься на знаки по ту сторону тумана.'},
+    {key:cityTrait.loyalty, label:'Преданность', icon:'city-locket', detail:'Остаёшься рядом с теми, кого город отнимает.'}
+  ],
+  [
+    {key:summerTrait.voice, label:'Авторский голос', icon:'riviera-nib', detail:'Находишь свои слова и решаешь, как прозвучит твоя история.'},
+    {key:summerTrait.zest, label:'Жизнелюбие', icon:'riviera-citrus', detail:'Находишь время для поцелуя, прогулки или завтрака вдвоём.'},
+    {key:summerTrait.business, label:'Деловая хватка', icon:'riviera-contract', detail:'Защищаешь права на книгу и договариваешься об условиях.'}
+  ],
+  [
+    {key:moonTrait.training, label:'Лётная выучка', icon:'orbital-gyro', detail:'Держишь порядок действий даже при аварии.'},
+    {key:moonTrait.ingenuity, label:'Изобретательность', icon:'orbital-circuit', detail:'Находишь новое применение технике станции.'},
+    {key:moonTrait.humanism, label:'Гуманизм', icon:'orbital-visor', detail:'Признаёшь за каждым на борту право на имя и голос.'}
+  ]
+];
 // Public content: episode one only. Future outlines are kept outside dist.
 const episodeScenes = [
   [
@@ -7,11 +28,11 @@ const episodeScenes = [
       [
         [
           "Ещё раз рассмотреть рецепт.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Убрать письмо: сначала найти Рут.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -21,11 +42,11 @@ const episodeScenes = [
       [
         [
           "«Что случилось на маяке?»",
-          "truth"
+          cityTrait.sixthSense
         ],
         [
           "«Покажешь телеграмму от сестры?»",
-          "trust"
+          cityTrait.skepticism
         ]
       ]
     ],
@@ -35,11 +56,11 @@ const episodeScenes = [
       [
         [
           "Запомнить время: 02:17.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Попросить Джеймса рассказать всё по дороге.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -49,11 +70,11 @@ const episodeScenes = [
       [
         [
           "Попросить остановиться у дома.",
-          "boundary"
+          cityTrait.sixthSense
         ],
         [
           "Сказать, что вернётесь сюда днём.",
-          "trust"
+          cityTrait.skepticism
         ]
       ]
     ],
@@ -63,11 +84,11 @@ const episodeScenes = [
       [
         [
           "Раскрыть гроссбух сестры.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Сначала вместе осмотреть квартиру.",
-          "trust"
+          cityTrait.sixthSense
         ]
       ]
     ],
@@ -77,11 +98,11 @@ const episodeScenes = [
       [
         [
           "Сохранить копию фотографии себе.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Попросить Джеймса остаться рядом.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -91,11 +112,11 @@ const episodeScenes = [
       [
         [
           "«Что именно ты о нём помнишь?»",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Молча накрыть его ладонь своей.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -105,11 +126,11 @@ const episodeScenes = [
       [
         [
           "Проверить дату и место записи.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Рассказать Джеймсу об отце.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -119,11 +140,11 @@ const episodeScenes = [
       [
         [
           "«Подходит. Но решения принимаем вместе».",
-          "boundary"
+          cityTrait.skepticism
         ],
         [
           "«Идём. Спасибо за шарф».",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -133,11 +154,11 @@ const episodeScenes = [
       [
         [
           "Рассказать Джеймсу ещё одно воспоминание о Рут.",
-          "trust"
+          cityTrait.loyalty
         ],
         [
           "Сохранить воспоминания в записной книжке.",
-          "truth"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -147,11 +168,11 @@ const episodeScenes = [
       [
         [
           "Назвать вслух всё, что помнишь о Кэтрин.",
-          "boundary"
+          cityTrait.sixthSense
         ],
         [
           "Взять Джеймса за руку и слушать.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ],
@@ -161,11 +182,11 @@ const episodeScenes = [
       [
         [
           "Спросить то, что знает только сестра.",
-          "truth"
+          cityTrait.skepticism
         ],
         [
           "Попросить Рут продолжать говорить.",
-          "trust"
+          cityTrait.sixthSense
         ]
       ]
     ],
@@ -175,11 +196,11 @@ const episodeScenes = [
       [
         [
           "«Расскажи мне про прошлый раз».",
-          "truth"
+          cityTrait.sixthSense
         ],
         [
           "Не отпускать его руку.",
-          "trust"
+          cityTrait.loyalty
         ]
       ]
     ]
@@ -191,11 +212,11 @@ const episodeScenes = [
       [
         [
           "Попросить хозяйку найти другой вариант.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Согласиться обсудить решение за кофе.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -205,11 +226,11 @@ const episodeScenes = [
       [
         [
           "Выбрать комнату с закрывающейся дверью.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Предложить разделить балкон поровну.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -219,11 +240,11 @@ const episodeScenes = [
       [
         [
           "Сказать, что правило касается только тебя.",
-          "truth"
+          summerTrait.voice
         ],
         [
           "Поблагодарить за отсутствие вопросов.",
-          "trust"
+          summerTrait.voice
         ]
       ]
     ],
@@ -233,11 +254,11 @@ const episodeScenes = [
       [
         [
           "Спросить, на что он бережёт последний кадр.",
-          "truth"
+          summerTrait.zest
         ],
         [
           "Предложить помочь выбрать снимки.",
-          "trust"
+          summerTrait.voice
         ]
       ]
     ],
@@ -247,11 +268,11 @@ const episodeScenes = [
       [
         [
           "Согласиться, но попросить показать снимок первой.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Отказаться и предложить снять рынок вместе.",
-          "trust"
+          summerTrait.voice
         ]
       ]
     ],
@@ -261,11 +282,11 @@ const episodeScenes = [
       [
         [
           "Открыть рукопись в дорожной папке.",
-          "truth"
+          summerTrait.voice
         ],
         [
           "Пока оставить страницы на виду.",
-          "trust"
+          summerTrait.voice
         ]
       ]
     ],
@@ -275,11 +296,11 @@ const episodeScenes = [
       [
         [
           "Рассказать, почему ты всё-таки уехала.",
-          "truth"
+          summerTrait.voice
         ],
         [
           "Спросить, что он любит в своей работе.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -289,11 +310,11 @@ const episodeScenes = [
       [
         [
           "Переписать с афиши имена и время премьеры.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Попросить Луку отвести тебя к воде.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -303,11 +324,11 @@ const episodeScenes = [
       [
         [
           "Начать собирать черновики и переписку.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Принять помощь, не объясняя больше ничего.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -317,11 +338,11 @@ const episodeScenes = [
       [
         [
           "Спросить прямо, знал ли он тебя раньше.",
-          "truth"
+          summerTrait.voice
         ],
         [
           "Попросить время, чтобы решить самой.",
-          "trust"
+          summerTrait.business
         ]
       ]
     ],
@@ -331,11 +352,11 @@ const episodeScenes = [
       [
         [
           "Сказать Луке, что доверие придётся заслужить.",
-          "truth"
+          summerTrait.voice
         ],
         [
           "Попросить его встретить тебя после показа.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -345,11 +366,11 @@ const episodeScenes = [
       [
         [
           "Попросить Луку сегодня не снимать тебя без разрешения.",
-          "boundary"
+          summerTrait.business
         ],
         [
           "Предложить после показа вместе вернуться домой.",
-          "trust"
+          summerTrait.zest
         ]
       ]
     ],
@@ -359,11 +380,11 @@ const episodeScenes = [
       [
         [
           "Сохранить договор и досмотреть фильм.",
-          "truth"
+          summerTrait.business
         ],
         [
           "Ответить: «Теперь разговор будет на моих условиях».",
-          "trust"
+          summerTrait.voice
         ]
       ]
     ]
@@ -375,11 +396,11 @@ const episodeScenes = [
       [
         [
           "Проверить состояние станции на пульте.",
-          "truth"
+          moonTrait.training
         ],
         [
           "Сразу связаться с дежурным инженером.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -389,11 +410,11 @@ const episodeScenes = [
       [
         [
           "Сохранить исходные пакеты связи.",
-          "truth"
+          moonTrait.ingenuity
         ],
         [
           "Попросить Рена объяснять действия вслух.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -403,11 +424,11 @@ const episodeScenes = [
       [
         [
           "Попросить копию журналов для проверки.",
-          "truth"
+          moonTrait.training
         ],
         [
           "Согласиться работать с Реном под наблюдением.",
-          "trust"
+          moonTrait.ingenuity
         ]
       ]
     ],
@@ -417,11 +438,11 @@ const episodeScenes = [
       [
         [
           "Сравнить запись с архивом прошлой недели.",
-          "truth"
+          moonTrait.ingenuity
         ],
         [
           "Рассказать Рену, что именно тебя пугает.",
-          "trust"
+          moonTrait.humanism
         ]
       ]
     ],
@@ -431,11 +452,11 @@ const episodeScenes = [
       [
         [
           "Записать частоту и координаты сигнала.",
-          "truth"
+          moonTrait.ingenuity
         ],
         [
           "Позвать капитана, прежде чем отвечать.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -445,11 +466,11 @@ const episodeScenes = [
       [
         [
           "Спросить Рена, был ли он на «Орионе».",
-          "truth"
+          moonTrait.ingenuity
         ],
         [
           "Поставить запись на паузу и дать ему время.",
-          "trust"
+          moonTrait.humanism
         ]
       ]
     ],
@@ -459,11 +480,11 @@ const episodeScenes = [
       [
         [
           "Проверить массу контейнера по журналу.",
-          "truth"
+          moonTrait.training
         ],
         [
           "Предложить Рену вместе восстановить маршрут груза.",
-          "trust"
+          moonTrait.ingenuity
         ]
       ]
     ],
@@ -473,11 +494,11 @@ const episodeScenes = [
       [
         [
           "Зафиксировать наблюдение без предположений.",
-          "truth"
+          moonTrait.ingenuity
         ],
         [
           "Отойти вместе с Реном и закрыть шлюз.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -487,11 +508,11 @@ const episodeScenes = [
       [
         [
           "Предложить выход с жёстким лимитом времени.",
-          "boundary"
+          moonTrait.training
         ],
         [
           "Попросить Рена провести проверку скафандра.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -501,11 +522,11 @@ const episodeScenes = [
       [
         [
           "Проверить крепление и повторить попытку.",
-          "boundary"
+          moonTrait.ingenuity
         ],
         [
           "Попросить Рена продолжать говорить.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -515,11 +536,11 @@ const episodeScenes = [
       [
         [
           "Повторить контрольную фразу перед переключением.",
-          "truth"
+          moonTrait.training
         ],
         [
           "Сказать Рену, что его голос помогает.",
-          "trust"
+          moonTrait.humanism
         ]
       ]
     ],
@@ -529,11 +550,11 @@ const episodeScenes = [
       [
         [
           "Потребовать остановить сброс до объяснения.",
-          "boundary"
+          moonTrait.training
         ],
         [
           "Позвать Рена по имени и проверить связь.",
-          "trust"
+          moonTrait.training
         ]
       ]
     ],
@@ -543,11 +564,11 @@ const episodeScenes = [
       [
         [
           "Остаться на внешней связи и назвать свой идентификатор.",
-          "boundary"
+          moonTrait.training
         ],
         [
           "Попросить Рена вспомнить ваш разговор перед выходом.",
-          "trust"
+          moonTrait.humanism
         ]
       ]
     ]

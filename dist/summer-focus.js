@@ -26,7 +26,7 @@ function showSummerFinale(){
  const last=episode.end-1, city=active===0;
  const paidAction=(target,advance)=>()=>payForReading(active,target,()=>{finale.close();advance()});
  ReaderViews.finale(finale, {
-  city, moon:active===2, story:stories[active].title, title:episode.title, number:index+1,
+  city, traits:storyTraits[active], story:stories[active].title, title:episode.title, number:index+1,
   note:cityCaseNotes[episode.title] || '',
   decision:city ? stories[0].scenes[last][2][run.decisions?.[last]]?.[0] : undefined,
   totals:run, baseline:run.episodeBaseline || {},
