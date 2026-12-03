@@ -133,3 +133,52 @@ header #profile { box-shadow:var(--glass-edge); }
   dialog[open]:not(#reader), #library:not([hidden]), #frontispiece:not([hidden]), #cards > * { animation:glass-appear 230ms ease-out; }
 }
 @media (prefers-reduced-motion:reduce) { .library-tabs::before { transition:none; } }
+
+/* The lens stays light enough for artwork to show through on scroll. */
+:root {
+  --glass-face: linear-gradient(132deg,#fff8eb25,transparent 35%,#fff5df0a 70%,#fff8ed21), #361f29c9;
+  --glass-edge: inset 0 1px 1px #fff9eb76,inset 0 -1px 1px #ffffff26,0 4px 14px #150b1538;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root { --glass-face: linear-gradient(132deg,#fff8eb25,transparent 35%,#fff5df0a 70%,#fff8ed21), #341f2a66; }
+}
+body nav.library-tabs, .telegram-fullscreen body nav.library-tabs {
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  border-radius:999px;
+  border-color:#ffe8ce66;
+  box-shadow:var(--glass-edge), 0 10px 24px #1a09184d;
+}
+.library-tabs button.nav { touch-action:pan-y; color:#f8eadd; }
+.library-tabs::before {
+  border-radius:999px;
+  background:linear-gradient(150deg,#fff8eb42,#fff4ed12 55%,#f7d8c12e);
+  box-shadow:inset 0 1px 1px #fff9eec7,inset 1px 0 2px #ffffff36,inset 0 -1px 1px #fff4ea65,0 3px 8px #17091442;
+}
+body nav.library-tabs.scrubbing::before {
+  transform:translateX(var(--scrub-offset)) scale(1.055,1.10);
+  transition:none;
+}
+.library-tabs .nav.active { text-shadow:none; color:white; }
+.library-tabs .nav.active svg { filter:none; }
+#app :is(.feature-action,.filters .chip,.bookmark,.story-details,.primary,.preview-close,.name-start,.name-close,#wear-look,#close-wardrobe,.fitting-mirror button,.profile-story,#choices button,#reading-menu button,#summer-finale button,#about) {
+  background:var(--glass-face);
+  border:1px solid #fff3e25c;
+  box-shadow:var(--glass-edge);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  color:#fff6ea;
+  border-radius:20px;
+}
+#app :is(#choices,#reading-menu,#summer-finale,#name-dialog,#story-preview,.card-meta,.fitting-mirror) {
+  --glass-face:linear-gradient(140deg,#ffffff7a,#fff6e82b),#f6ead8ca;
+}
+#app :is(#choices button,#reading-menu button,#summer-finale button,#name-dialog button,#story-preview button,.card-meta .story-details,.fitting-mirror button) { color:#3e3030; }
+#app .filters .chip { padding-inline:12px; }
+#app .filters .chip.selected,#app .bookmark[aria-pressed=true] { background-color:#916b51; border-color:#ffe9be; }
+#app .feature-action { background-color:#714c3b; }
+#app #about { padding:6px 12px; }
+@media (prefers-reduced-motion:no-preference) {
+  .library-tabs::before { transition:transform 370ms cubic-bezier(.2,.88,.25,1.08); }
+}

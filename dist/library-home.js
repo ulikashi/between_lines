@@ -32,3 +32,57 @@ function showReaderProfile(status) {
 $('[data-home]').onclick = openHome;
 $('.logo').onclick = event => { event.preventDefault(); openHome(); };
 $('#profile').onclick = () => showReaderProfile();
+
+// Keep taps and keyboard activation native. Capture only horizontal drags.
+function enableTabScrubbing(bar) {
+ const tabs = Array.from(bar.querySelectorAll('.nav'));
+ let gesture = null;
+ let suppressClick = false;
+ function position(x) {
+   const first = tabs[0].getBoundingClientRect();
+   return Math.max(0, Math.min(tabs.length - 1, (x - first.left) / first.width - 0.5));
+ }
+ function reset() {
+   gesture = null;
+   bar.classList.remove('scrubbing');
+   bar.style.removeProperty('--scrub-offset');
+ }
+ bar.addEventListener('pointerdown', event => {
+   if (!event.isPrimary || event.button !== 0) return;
+   suppressClick = false;
+   gesture = {id:event.pointerId, x:event.clientX, dragging:false};
+ });
+ bar.addEventListener('pointermove', event => {
+   if (event.pointerId !== gesture?.id) return;
+   if (!gesture.dragging) {
+     if (Math.abs(event.clientX - gesture.x) < 4) return;
+     gesture.dragging = true;
+     bar.setPointerCapture(event.pointerId);
+     bar.classList.add('scrubbing');
+   }
+   bar.style.setProperty('--scrub-offset', position(event.clientX) * 100 + '%');
+ });
+ bar.addEventListener('pointerup', event => {
+   if (event.pointerId !== gesture?.id) return;
+   const dragging = gesture.dragging;
+   reset();
+   if (dragging) {
+     suppressClick = true;
+     tabs[Math.round(position(event.clientX))].click();
+   }
+ });
+ bar.addEventListener('click', event => {
+   if (suppressClick && event.isTrusted && event.detail) {
+     event.preventDefault();
+     event.stopImmediatePropagation();
+     suppressClick = false;
+   }
+ }, true);
+ for (const type of ['pointercancel','lostpointercapture']) {
+   bar.addEventListener(type, event => {
+     if (type === 'lostpointercapture' && event.target !== bar) return;
+     if (event.pointerId === gesture?.id) reset();
+   });
+ }
+}
+enableTabScrubbing($('.library-tabs'));
