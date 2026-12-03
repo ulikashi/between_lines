@@ -16,9 +16,9 @@ if (!state.summerSplitEdition) {
  state.summerSplitEdition = true;
  save();
 }
-function activeEpisodes(){return active===0?cityEpisodes:summerEpisodes}
+function activeEpisodes(){return episodesFor(active)}
 function currentSummerEpisode(){const episodes=activeEpisodes();return episodes[Math.min(episodes.length-1,state.runs[active]?.episode||0)]}
-function readingEnd(){return active!==2?currentSummerEpisode().end:stories[active].scenes.length}
+function readingEnd(){return currentSummerEpisode().end}
 const N=text=>({text}),S=text=>({text,speaker:'summer-sasha'}),H=text=>({text,speaker:'summer-heroine'}),K=text=>({text,speaker:'summer-kirill'}),P=text=>({text,speaker:'summer-producer'});
 const sequelScenes=[
 ['Когда загорается свет',12,[

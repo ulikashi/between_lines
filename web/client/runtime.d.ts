@@ -24,6 +24,7 @@ declare const stories: ReaderStory[]
 declare const ReaderViews: typeof import('./views')
 declare const cityConsequences: Record<number, unknown>
 declare const readingMenu: HTMLDialogElement
+declare function consequencesFor(id: number): unknown[]
 declare function payForReading(story: number, episode: number, enter: (sequence: number) => void): void
 declare function renderFeature(): void
 declare function renderReadingScene(): void

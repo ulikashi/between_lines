@@ -10,7 +10,7 @@ function openHome() {
  renderFeature();
 }
 function featuredStory() {
- return stories.find(story => story.id !== 2 && state.runs[story.id]) || stories[0];
+ return stories.find(story => state.runs[story.id]) || stories[0];
 }
 function renderFeature() {
  const story = featuredStory();

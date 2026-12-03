@@ -1,5 +1,5 @@
 const availablePlay=play;
-play=function(id){if(id===2)return;reader.classList.toggle('summer-story',id===1);readingMenu.classList.toggle('summer-menu',id===1);availablePlay(id)};
+play=function(id){reader.classList.toggle('summer-story',id===1);readingMenu.classList.toggle('summer-menu',id===1);availablePlay(id)};
 stories[1].description='Ты приехала к морю, чтобы снова услышать себя. Но на чужой премьере узнаёшь собственную историю.';
 const preview = document.createElement('dialog');
 preview.id = 'story-preview';
@@ -9,7 +9,7 @@ document.addEventListener('click', event => {
  const trigger = event.target.closest('[data-preview]');
  if (!trigger) return;
  const story = stories[Number(trigger.dataset.preview)];
- ReaderViews.preview(preview, story, imageUrl(story), story.id === 1 ? summerEpisodes.length : 3,
+ ReaderViews.preview(preview, story, imageUrl(story), episodesFor(story.id).length,
    Boolean(state.runs[story.id]), () => play(story.id));
 });
 const finale=document.createElement('dialog');finale.id='summer-finale';finale.setAttribute('aria-labelledby','finale-title');document.body.append(finale);
@@ -26,7 +26,7 @@ function showSummerFinale(){
  const last=episode.end-1, city=active===0;
  const paidAction=(target,advance)=>()=>payForReading(active,target,()=>{finale.close();advance()});
  ReaderViews.finale(finale, {
-  city, story:stories[active].title, title:episode.title, number:index+1,
+  city, moon:active===2, story:stories[active].title, title:episode.title, number:index+1,
   note:cityCaseNotes[episode.title] || '',
   decision:city ? stories[0].scenes[last][2][run.decisions?.[last]]?.[0] : undefined,
   totals:run, baseline:run.episodeBaseline || {},
@@ -37,7 +37,7 @@ function showSummerFinale(){
  finale.showModal();
 }
 const standardAdvance=advanceReading;
-advanceReading=function(){if(active!==2&&reader.open&&!readingMenu.open&&state.runs[active].step>=readingEnd()){if(!finale.open)showSummerFinale();return}standardAdvance()};
+advanceReading=function(){if(reader.open&&!readingMenu.open&&state.runs[active].step>=readingEnd()){if(!finale.open)showSummerFinale();return}standardAdvance()};
 render();
 
 finale.addEventListener('cancel',event=>{event.preventDefault();finale.close();closeReader()});

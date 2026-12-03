@@ -9,7 +9,7 @@ const economyRules = (() => {
    const look=looks[state?.runs?.[1]?.outfits?.[step]];
    if(look)owned.push(look);
   }
-  for(const story of [0,1]){
+  for(const story of [0,1,2]){
    const run=state?.runs?.[story];
    if(run)for(let i=0;i<=Math.min(run.episode||0,99);i++)owned.push(story+'-'+i);
   }
@@ -25,7 +25,7 @@ const economyRules = (() => {
  }
  function buy(w,id,now,unlimited){
   // A saved sequence number makes a retried episode start a single purchase.
-  const visit=typeof id==='string'&&/^read-([01])-(\d{1,2})-([1-9]\d{0,9})$/.exec(id);
+  const visit=typeof id==='string'&&/^read-([012])-(\d{1,2})-([1-9]\d{0,9})$/.exec(id);
   if(visit){
    const [,story,episode,sequence]=visit;
    const last=w.visits?.[story];
@@ -40,7 +40,7 @@ const economyRules = (() => {
    w.visits[story]={sequence:Number(sequence),episode};
    return 200;
   }
-  const episode=typeof id==='string'&&/^[01]-\d{1,2}$/.test(id);
+  const episode=typeof id==='string'&&/^[012]-\d{1,2}$/.test(id);
   if(!episode&&!Object.hasOwn(prices,id))return 400;
   if(w.owned.includes(id))return 200;
   if(!unlimited){

@@ -134,13 +134,12 @@ function Card({story, saved, image}: {story: Story, saved: boolean, image: strin
   return <article className="card">
     <div className="cover"><img src={image} alt="" loading="lazy" />
       <button className="card-open" data-preview={story.id} aria-label={'Об истории «'+story.title+'»'} />
-      {story.id === 2 && <span className="cover-label">В разработке</span>}
       <button className="bookmark" data-save={story.id} aria-label={'Избранное: '+story.title} aria-pressed={saved}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path d="M12 20S3 14.3 3 8.6C3 3.8 9.3 2.8 12 7c2.7-4.2 9-3.2 9 1.6C21 14.3 12 20 12 20Z"/></svg>
       </button></div>
     <h3><button className="preview-name" data-preview={story.id}>{story.title}</button></h3>
     <div className="story-summary"><p>{story.description}</p><button className="story-details" data-preview={story.id}>
-      {story.id === 2 ? 'Об истории' : 'Открыть историю'} <span aria-hidden="true">→</span>
+      Открыть историю <span aria-hidden="true">→</span>
     </button></div>
   </article>
 }
@@ -160,10 +159,10 @@ export function preview(dialog: HTMLDialogElement, story: Story, image: string, 
     <button className="preview-close" aria-label="Закрыть" onClick={() => dialog.close()}>×</button>
     <div className="preview-heading"><img src={image} width="1024" height="1536" alt=""/>
       <div><p className="preview-genre">{story.tags.join(' · ')}</p><h2 id="preview-title">{story.title}</h2>
-        <p className="preview-status">{story.id === 2 ? 'В разработке' : episodes + (story.id === 0 ? ' серии' : ' серий')}</p>
+        <p className="preview-status">Серий доступно · {episodes}</p>
         <p className="preview-description">{story.description}</p>
-        {story.id !== 2 && <button className="primary preview-start" onClick={() => {dialog.close(); play()}}>
-          {started ? 'Продолжить чтение' : <>Начать читать · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>}
+        <button className="primary preview-start" onClick={() => {dialog.close(); play()}}>
+          {started ? 'Продолжить чтение' : <>Начать читать · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>
       </div></div></>)
   dialog.showModal()
 }
@@ -325,6 +324,7 @@ export function nameForm(container: Element) {
 
 type Stat = 'truth' | 'trust' | 'boundary'
 interface EpisodeResult {
+  moon: boolean
   city: boolean
   story: string
   title: string
@@ -347,6 +347,11 @@ export function finale(container: Element, result: EpisodeResult) {
     ? [['truth','Наблюдательность'],['trust','Доверие к людям'],['boundary','Решительность']]
     : [['trust','Мягкость'],['truth','Честность'],['boundary','Опора на себя']]
   const rows = stats.map(([key,label]) => ({key,label,total:totals[key] ?? 0,gain:(totals[key] ?? 0)-(baseline[key] ?? 0)}))
+  if (result.moon) {
+    paint(container,<article className="finale-letter"><p>Бортовой журнал · «Луна-9»</p>
+      <p>Серия {number} завершена</p><h2 id="finale-title">{title}</h2><div className="finale-actions">{actions}</div></article>)
+    return
+  }
   paint(container, city ? <article className="city-record"><div className="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></div>
     <section className="city-page"><p className="city-dateline">Уиткомб / Серия {number} завершена</p>
       <h2 id="finale-title">{title}</h2><p className="city-entry">{note}</p>

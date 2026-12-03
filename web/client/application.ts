@@ -49,7 +49,7 @@ function closeReader() {
 }
 function choose(index: number) {
   const run = state.runs[active]
-  if (active === 1 || (active === 0 && cityConsequences[run.step])) {
+  if (consequencesFor(active)[run.step]) {
     chooseSummer(index)
     return
   }
