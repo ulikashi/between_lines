@@ -373,7 +373,7 @@ export function nameForm(container: Element) {
 
 type Stat = 'truth' | 'trust' | 'boundary'
 interface EpisodeResult {
-  traits: { key: Stat, label: string, icon: string, detail: string }[]
+  traits: { key: Stat, label: string, icon: string }[]
   city: boolean
   story: string
   title: string
@@ -399,7 +399,7 @@ export function finale(container: Element, result: EpisodeResult) {
   paint(container, <div className="finale-postcard"><section className="finale-letter">
       <p className="finale-kicker">Серия {number} завершена</p><h2 id="finale-title">{title}</h2>
       <div className="finale-stats" aria-label="Характер героини">{rows.map(s=><div key={s.key} className="finale-stat">
-        <img className="stat-icon" src={'assets/traits/'+s.icon+'.svg'} alt=""/><span className="stat-label">{s.label}<small>{s.detail}</small></span>
+        <img className="stat-icon" src={'assets/traits/'+s.icon+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
         <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>
         <span className="stat-gain" aria-label={'За серию плюс '+s.gain}>(+{s.gain})</span></div>)}</div>
       {city && note && <details className="finale-case"><summary>Запись из Уиткомба</summary><p>{note}</p>{decision && <p>Твой последний выбор · {decision}</p>}</details>}

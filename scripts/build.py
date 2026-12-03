@@ -20,7 +20,7 @@ def bundle(names,kind):
  (dist/relative).write_text(text)
  return relative
 script=bundle(['rules','app.js','application','episodes.js','visual-assets.js','dialogue-data.js','identity.js','summer-content.js','reading-audio.js','reader.js','summer-branches.js','summer-sequels.js','story-continuations.js','wardrobe.js','summer-focus.js','cloud-profile.js','shop.js','library-home.js'],'js')
-style=bundle(['style.css','salon.css','reader.css','summer.css','library-home.css'],'css')
+style=bundle(['corners.css','style.css','salon.css','reader.css','summer.css','library-home.css'],'css')
 index=(root/'web/index.template.html').read_text().replace('{{SCRIPT}}',script).replace('{{STYLE}}',style)
 (dist/'index.html').write_text(index)
 version=hashlib.sha256(index.encode()).hexdigest()[:16]

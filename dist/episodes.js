@@ -4,19 +4,19 @@ const summerTrait = { voice: 'truth', zest: 'trust', business: 'boundary' };
 const moonTrait = { ingenuity: 'truth', humanism: 'trust', training: 'boundary' };
 const storyTraits = [
   [
-    {key:cityTrait.skepticism, label:'Скептицизм', icon:'city-evidence', detail:'Сверяешь даты, проверяешь показания.'},
-    {key:cityTrait.sixthSense, label:'Чутьё', icon:'city-beacon', detail:'Откликаешься на знаки по ту сторону тумана.'},
-    {key:cityTrait.loyalty, label:'Преданность', icon:'city-locket', detail:'Остаёшься рядом с теми, кого город отнимает.'}
+    {key:cityTrait.skepticism, label:'Скептицизм', icon:'city-loupe'},
+    {key:cityTrait.sixthSense, label:'Чутьё', icon:'city-eye'},
+    {key:cityTrait.loyalty, label:'Преданность', icon:'city-linked-rings'}
   ],
   [
-    {key:summerTrait.voice, label:'Самобытность', icon:'riviera-nib', detail:'Находишь свои слова и решаешь, как прозвучит твоя история.'},
-    {key:summerTrait.zest, label:'Жизнелюбие', icon:'riviera-citrus', detail:'Находишь время для поцелуя, прогулки или завтрака вдвоём.'},
-    {key:summerTrait.business, label:'Хватка', icon:'riviera-contract', detail:'Защищаешь права на книгу и договариваешься об условиях.'}
+    {key:summerTrait.voice, label:'Самобытность', icon:'riviera-quill'},
+    {key:summerTrait.zest, label:'Жизнелюбие', icon:'riviera-sun'},
+    {key:summerTrait.business, label:'Хватка', icon:'riviera-fist'}
   ],
   [
-    {key:moonTrait.training, label:'Выучка', icon:'orbital-gyro', detail:'Держишь порядок действий даже при аварии.'},
-    {key:moonTrait.ingenuity, label:'Смекалка', icon:'orbital-circuit', detail:'Находишь новое применение технике станции.'},
-    {key:moonTrait.humanism, label:'Гуманизм', icon:'orbital-visor', detail:'Признаёшь за каждым на борту право на имя и голос.'}
+    {key:moonTrait.training, label:'Выучка', icon:'orbital-chevrons'},
+    {key:moonTrait.ingenuity, label:'Смекалка', icon:'orbital-bulb'},
+    {key:moonTrait.humanism, label:'Гуманизм', icon:'orbital-pulse'}
   ]
 ];
 // Public content: episode one only. Future outlines are kept outside dist.

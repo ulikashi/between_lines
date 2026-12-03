@@ -1,0 +1,2 @@
+:root { --ui-radius: 12px; }
+:where(button, input, select, dialog) { border-radius: var(--ui-radius); }
