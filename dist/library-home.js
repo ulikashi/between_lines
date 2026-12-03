@@ -14,7 +14,7 @@ function featuredStory() {
 }
 function renderFeature() {
  const story = featuredStory();
- ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], imageUrl(story), () => $('[data-view="all"]').click());
+ ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], imageUrl(story), () => $('[data-view="all"]').click(), () => walletButton.click());
 }
 function showReaderProfile(status) {
  const user = window.Telegram?.WebApp?.initDataUnsafe?.user;

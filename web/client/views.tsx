@@ -114,7 +114,7 @@ export function applicationShell(container: Element) {
   </>)
 }
 
-export function feature(container: Element, story: Story, run: Progress | undefined, image: string, openLibrary: () => void) {
+export function feature(container: Element, story: Story, run: Progress | undefined, image: string, openLibrary: () => void, openShop: () => void) {
   paint(container, <>
     <article className="feature"><img className="feature-art" src={image} alt="" />
       <div className="feature-copy">
@@ -125,7 +125,17 @@ export function feature(container: Element, story: Story, run: Progress | undefi
           {run ? 'Продолжить чтение' : 'Заглянуть в историю'} →</button>
       </div>
     </article>
-    <div className="collection-link"><div><h2>Коллекция историй</h2><p>Выбирай реплики и решай, кому доверится героиня.</p></div>
+    <button className="home-shop" onClick={openShop}>
+      <span className="shop-star" aria-hidden="true">✦</span>
+      <span><strong>Лавка читателя</strong><small>Билеты и жемчужины за Telegram Stars</small></span>
+      <span aria-hidden="true">→</span>
+    </button>
+    <section className="mood-picker" aria-labelledby="mood-title">
+      <h2 id="mood-title">Куда перенесёмся сегодня?</h2>
+      <div>{['В туманный Уиткомб', 'На побережье Лигурии', 'На лунную станцию'].map((place, id) =>
+        <button key={place} data-preview={id}>{place} <span aria-hidden="true">↗</span></button>)}</div>
+    </section>
+    <div className="collection-link"><div><h2>Коллекция историй</h2><p>Все истории, жанры и поиск.</p></div>
       <button aria-label="Открыть коллекцию историй" onClick={openLibrary}>→</button></div>
   </>)
 }
@@ -230,6 +240,7 @@ function WalletView({giftToday, wallet, next, message, missing, purchase}: {
     {message && <p role="status">{message}{missing && <Currency kind={missing}/>}</p>}
     <div className="account-line"><b>Билет каждые 4 часа</b><span>{next}</span></div>
     <div className="account-line"><b>Подарок за вход</b><span>{giftToday ? 'Сегодня начислено' : 'Каждый день'} · 3 жемчужины и 1 билет</span></div>
+    {wallet && !packs.length && <p>Покупки за звёзды доступны в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота ↗</a></p>}
     {packs.length > 0 && <><h3>Пополнить баланс</h3><label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)}/> Принимаю условия покупки: выбранное количество зачисляется на этот аккаунт после оплаты. Помощь и возвраты — /paysupport в боте.</label></>}
     {packs.map(([sku,p]) => <button key={sku} className="pack" disabled={!accepted || busy} onClick={async () => {
       setBusy(true)

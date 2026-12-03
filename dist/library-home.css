@@ -242,3 +242,32 @@ body.moon-story {
 .moon-story:has(#reader[open]) #fitting-room #look-terms {color:var(--luna-ink) !important}
 .moon-story #reading-menu .reading-option {border-color:#78958b66}
 .moon-story #name-dialog #hero-name {background:#101f24;border-color:#78958b;color:var(--luna-ink)}
+
+body:has(#frontispiece:not([hidden])) header {
+  grid-template-columns: minmax(0,1fr) auto auto;
+  column-gap: clamp(6px,2vw,20px);
+}
+body:has(#frontispiece:not([hidden])) header .logo {
+  grid-area: 1/1;
+  justify-self: start;
+  font-size: clamp(28px,5vw,42px);
+}
+body:has(#frontispiece:not([hidden])) header .wallet-button {
+  grid-area: 1/2;
+  margin: 0;
+}
+#frontispiece .feature {min-height:clamp(265px,43dvh,430px)}
+.home-shop {
+  width:100%; display:grid; grid-template-columns:auto 1fr auto; align-items:center;
+  gap:clamp(10px,2vw,24px); margin:16px 0 0; padding:16px clamp(14px,3vw,32px);
+  text-align:left; color:#ffe7bb; background:linear-gradient(112deg,#58303e,#322432);
+  border:1px solid #987650; border-radius:15px;
+}
+.home-shop strong,.mood-picker h2 {font:500 clamp(24px,4vw,36px)/1.1 'Cormorant Garamond',Georgia,serif}
+.home-shop small {display:block;margin-top:4px;color:#ecd5cb;font-size:13px}
+.shop-star {display:grid;place-items:center;width:44px;height:44px;border:1px solid #b39261;border-radius:50%;font-size:28px}
+.mood-picker {padding:24px 4px;border-bottom:1px solid #84664c}
+.mood-picker h2 {margin:0 0 12px;color:#f5dfbd}
+.mood-picker div {display:flex;flex-wrap:wrap;gap:8px}
+.mood-picker button {min-height:44px;padding:8px 14px;border:1px solid #886d58;border-radius:20px;background:#302027;color:#f7e4c9}
+.mood-picker button span {margin-left:6px;color:#d0aa75}
