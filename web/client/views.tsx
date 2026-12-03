@@ -343,28 +343,18 @@ export function finale(container: Element, result: EpisodeResult) {
     {result.next && <button id="episode-next" onClick={result.next}>Следующая серия · 1 <Currency kind="bookmark"/></button>}
     <button id="episode-replay" onClick={result.replay}>Пройти серию заново · 1 <Currency kind="bookmark"/></button>
     <button id="episode-home" onClick={result.home}>На главный экран</button></>
-  const stats: [Stat,string][] = city
+  const stats: [Stat,string][] = result.moon
+    ? [['truth','Системный анализ'],['trust','Связь с экипажем'],['boundary','Автономность']]
+    : city
     ? [['truth','Наблюдательность'],['trust','Доверие к людям'],['boundary','Решительность']]
     : [['trust','Мягкость'],['truth','Честность'],['boundary','Опора на себя']]
   const rows = stats.map(([key,label]) => ({key,label,total:totals[key] ?? 0,gain:(totals[key] ?? 0)-(baseline[key] ?? 0)}))
-  if (result.moon) {
-    paint(container,<article className="finale-letter"><p>Бортовой журнал · «Луна-9»</p>
-      <p>Серия {number} завершена</p><h2 id="finale-title">{title}</h2><div className="finale-actions">{actions}</div></article>)
-    return
-  }
-  paint(container, city ? <article className="city-record"><div className="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></div>
-    <section className="city-page"><p className="city-dateline">Уиткомб / Серия {number} завершена</p>
-      <h2 id="finale-title">{title}</h2><p className="city-entry">{note}</p>
-      {decision && <p className="city-decision"><small>Твой последний выбор</small>{decision}</p>}
-      <table><caption>Характер героини</caption><thead><tr><td/><th scope="col">Всего</th><th scope="col">За серию</th></tr></thead>
-        <tbody>{rows.map(s=><tr key={s.key}><th scope="row">{s.label}</th><td>{s.total}</td><td>+{s.gain}</td></tr>)}</tbody></table>
-      <div className="city-actions">{actions}</div></section></article>
-    : <div className="finale-postcard"><div className="finale-view"><div className="finale-caption"><p>{result.story}</p>
-      <span>Лето, которое останется с тобой</span></div></div><section className="finale-letter"><div className="finale-lemon" aria-hidden="true"/>
+  paint(container, <div className="finale-postcard"><section className="finale-letter">
       <p className="finale-kicker">Серия {number} завершена</p><h2 id="finale-title">{title}</h2>
       <div className="finale-stats" aria-label="Характер героини">{rows.map(s=><div key={s.key} className="finale-stat">
         <img className="stat-icon" src={'assets/ornaments/stat-'+s.key+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
         <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>
         <span className="stat-gain" aria-label={'За серию плюс '+s.gain}>(+{s.gain})</span></div>)}</div>
+      {city && note && <details className="finale-case"><summary>Запись из Уиткомба</summary><p>{note}</p>{decision && <p>Твой последний выбор · {decision}</p>}</details>}
       <div className="finale-actions">{actions}</div><div className="finale-flourish" aria-hidden="true"/></section></div>)
 }

@@ -34,7 +34,9 @@ function showSummerFinale(){
   replay:paidAction(index,replaySummerEpisode), home:()=>{finale.close();closeReader()}
  });
  finale.classList.toggle('city-finale',city);
+ finale.classList.toggle('moon-finale',active===2);
  finale.showModal();
+ finale.scrollTop=0;
 }
 const standardAdvance=advanceReading;
 advanceReading=function(){if(reader.open&&!readingMenu.open&&state.runs[active].step>=readingEnd()){if(!finale.open)showSummerFinale();return}standardAdvance()};

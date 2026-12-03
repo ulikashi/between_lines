@@ -197,20 +197,35 @@
  .relationship-notice:before{left:5px}.relationship-notice:after{right:5px}
 }
 
-#summer-finale.city-finale .finale-view {background: center / cover url("assets/city.png");}
 
-/* Whitcomb, October 1958. */
-#summer-finale.city-finale{background:linear-gradient(180deg,#101d2580,#0e1c25f2 70%),url('../assets/backgrounds/city-01-hd.jpg') center top/cover fixed;color:#202b30}
-.city-record{width:min(560px,calc(100% - 32px));margin:clamp(48px,12vh,130px) auto 48px;box-shadow:0 12px 40px #07101899}
-.city-mast{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#20323a;color:#edf0e9;font:12px/1.4 'Courier New',monospace}
-.city-page{background:#e8e7df;padding:clamp(18px,5vw,36px);border-top:4px solid #879a99}
-.city-dateline,.city-decision small,.city-page caption{font:600 12px/1.5 'Courier New',monospace;letter-spacing:.06em;text-transform:uppercase}
-.city-page h2{color:#172830;font:500 clamp(32px,6vw,51px)/1.05 Georgia,serif;margin:12px 0}
-.city-entry{font:18px/1.5 Georgia,serif;margin:18px 0 24px}
-.city-decision{border-left:2px solid #748587;padding-left:12px;font:16px/1.5 Georgia,serif}.city-decision small{display:block}
-#summer-finale.city-finale table{border-collapse:collapse;color:#203238;margin:22px 0;width:100%}
-.city-page caption{text-align:left;border-bottom:2px solid #354b52;padding-bottom:8px}
-#summer-finale.city-finale :is(td,th){color:inherit;text-align:right;font:14px/1.4 'Courier New',monospace;padding:7px 2px;border-bottom:1px solid #aeb8b6}
-#summer-finale.city-finale tbody th{text-align:left;font:16px/1.4 Georgia,serif}
-.city-actions{display:grid;gap:8px}#summer-finale.city-finale button{border:1px solid #566c70;border-radius:0;background:transparent;color:#25383c;outline-offset:2px;box-shadow:none}
-#summer-finale.city-finale button:first-child{background:#253a40;color:#fff}
+/* Keep the artwork edge to edge, including the Telegram safe areas. */
+html body #summer-finale:modal {
+  inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0;
+}
+#summer-finale .finale-postcard {
+  min-height:100%; padding:calc(clamp(20px,4vh,60px) + var(--screen-top,0px))
+    calc(20px + var(--screen-right,0px)) calc(20px + var(--screen-bottom,0px)) calc(20px + var(--screen-left,0px));
+}
+#summer-finale.city-finale {
+  --surface:#223637; --accent:#d2ba92; --mark:"✦";
+  background:linear-gradient(0deg,#101e26ad,transparent),url('../assets/backgrounds/city-01-hd.jpg') center/cover;
+  background-color:#16262c;
+}
+#summer-finale.moon-finale {
+  --surface:#14283f; --accent:#91d8ed; --mark:"☾";
+  background:linear-gradient(0deg,#080f22a6,transparent),url('../assets/backgrounds/moon-01-hd.jpg') center/cover;
+  background-color:#10192d;
+}
+#summer-finale:is(.city-finale,.moon-finale) .finale-letter {
+  background:linear-gradient(180deg,transparent -45%,var(--surface) 36%,var(--surface));
+  outline-color:var(--accent); color:#f2f4f3;
+}
+:is(.city-finale,.moon-finale) .finale-letter:before {content:var(--mark); color:var(--accent)}
+:is(.city-finale,.moon-finale) :is(.finale-kicker,.stat-gain) {color:var(--accent)}
+:is(.city-finale,.moon-finale) .finale-letter h2 {color:#f5f7f8}
+#summer-finale:is(.city-finale,.moon-finale) :is(.finale-stat,button) {
+  background:var(--surface); color:#f5f7f8; border-color:var(--accent)!important;
+}
+:is(.city-finale,.moon-finale) .stat-icon {filter:grayscale(1) brightness(1.35)}
+.finale-case {text-align:left;margin:0 0 18px;font:15px/1.5 Georgia,serif}
+.finale-case summary {cursor:pointer;color:var(--accent)}
