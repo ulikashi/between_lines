@@ -1,6 +1,6 @@
 const economyRules = (() => {
  const interval=4*3600000, cap=3;
- const prices={linen:0,rose:15,coral:35,ivory:0,silk:15,couture:35};
+ const prices={linen:0,rose:15,coral:35,ivory:0,silk:15,couture:35,citycoat:0,citytweed:15,citywine:35,moonwork:0,moonblue:15,moonpearl:35};
  const day=now=>new Date(now+3*3600000).toISOString().slice(0,10);
  function create(state,now){
   const owned=['linen'];

@@ -402,6 +402,5 @@ export function finale(container: Element, result: EpisodeResult) {
         <img className="stat-icon" src={'assets/traits/'+s.icon+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
         <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>
         <span className="stat-gain" aria-label={'За серию плюс '+s.gain}>(+{s.gain})</span></div>)}</div>
-      {city && note && <details className="finale-case"><summary>Запись из Уиткомба</summary><p>{note}</p>{decision && <p>Твой последний выбор · {decision}</p>}</details>}
       <div className="finale-actions">{actions}</div><div className="finale-flourish" aria-hidden="true"/></section></div>)
 }

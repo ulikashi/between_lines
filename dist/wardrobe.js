@@ -51,12 +51,27 @@ fittingRoom.setAttribute('aria-labelledby','fitting-title');
 document.body.append(fittingRoom);
 let fittingIndex = 0;
 let browsingWardrobe=false;
+const personalWardrobes={
+ 0:{heroine:'city-lera',title:'Перед выходом',outfits:[['citycoat','Дорожное пальто'],['citytweed','Зелёный твид'],['citywine','Бордовое платье']]},
+ 2:{heroine:'moon-lera',title:'Перед сменой',outfits:[['moonwork','Рабочий комбинезон'],['moonblue','Синяя форма'],['moonpearl','Жемчужный лётный костюм']]}
+};
+function ownedLooks(){
+ if(active===1)return state.summerOwnedLooks;
+ state.storyOwnedLooks??={};
+ return state.storyOwnedLooks[active]??=[personalWardrobes[active].outfits[0][0]];
+}
 function fittingEntry(){
- return browsingWardrobe ? {title:'Гардероб',outfits:allLooks.filter(look=>state.summerOwnedLooks.includes(look[0]))} : fittings[state.runs[1].step];
+ const room=personalWardrobes[active];
+ if(!browsingWardrobe)return room||fittings[state.runs[1].step];
+ const looks=room?.outfits||allLooks;
+ return {title:'Гардероб',outfits:looks.filter(([id])=>ownedLooks().includes(id)||balance?.owned.includes(id))};
+
 }
 wardrobeButton.onclick=()=>{
  browsingWardrobe=true;
- fittingIndex=fittingEntry().outfits.findIndex(look=>look[0]===summerFigure('summer-heroine',state.runs[1]));
+ const run=state.runs[active];
+ const equipped=active===1?summerFigure('summer-heroine',run):run.equippedLook;
+ fittingIndex=Math.max(0,fittingEntry().outfits.findIndex(([id])=>id===equipped));
  displayFitting();
  fittingRoom.showModal();
 };
@@ -86,32 +101,33 @@ fittingRoom.addEventListener('pointerup',event=>{
 });
 fittingRoom.addEventListener('pointercancel',()=>{swipeStart=null});
 function wearLook(){
- const run=state.runs[1];
+ const run=state.runs[active];
  if(!fittingRoom.open)return;
  if(browsingWardrobe){
   run.equippedLook=fittingEntry().outfits[fittingIndex][0];
   save();fittingRoom.close();renderReadingScene();return;
  }
  if( run.outfits?.[run.step] != null)return;
- const index=fittingIndex,step=run.step;
+ const index=fittingIndex,step=run.step,story=active;
  spend(fittingEntry().outfits[index][0],()=>{
- if(!fittingRoom.open||run.step!==step||run.outfits?.[step]!=null)return;
+ if(active!==story||state.runs[story]!==run||!fittingRoom.open||run.step!==step||run.outfits?.[step]!=null)return;
  run.outfits??={};
  run.outfits[run.step]=index;
- run.equippedLook=selectedLook(run,run.step)[0];
- if(!state.summerOwnedLooks.includes(run.equippedLook))state.summerOwnedLooks.push(run.equippedLook);
+ run.equippedLook=fittingEntry().outfits[index][0];
+ if(!ownedLooks().includes(run.equippedLook))ownedLooks().push(run.equippedLook);
  save();fittingRoom.close();showScene();
  });
 }
 fittingRoom.addEventListener('cancel',event=>{event.preventDefault();fittingRoom.close();if(!browsingWardrobe)closeReader()});
 function needsFitting(run,frame){
+ if(personalWardrobes[active])return run.outfits?.[run.step]==null && (!run.equippedLook || (run.beat===0 && (run.step===6 || run.step%13===0)));
  return !run.pendingChoice && run.outfits?.[run.step]==null &&
  ((run.step===6 && run.beat===0)||(run.step===11 && frame.text.startsWith('Ты надеваешь простое светлое платье')));
 }
 function offerFitting(run,frame){
  if(!needsFitting(run,frame))return;
  queueMicrotask(()=>{
-  if(!reader.open || active!==1 || state.runs[1]!==run || fittingRoom.open || !needsFitting(run,frame))return;
+  if(!reader.open || state.runs[active]!==run || fittingRoom.open || !needsFitting(run,frame))return;
   browsingWardrobe=false;fittingIndex=0;displayFitting();fittingRoom.showModal();
  });
 }

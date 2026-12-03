@@ -228,3 +228,16 @@ html body #summer-finale:modal {
 }
 .finale-case {text-align:left;margin:0 0 18px;font:15px/1.5 Georgia,serif}
 .finale-case summary {cursor:pointer;color:var(--accent)}
+
+#fitting-room {
+ box-sizing:border-box;
+ inset:var(--screen-top,env(safe-area-inset-top)) var(--screen-right,env(safe-area-inset-right)) var(--screen-bottom,env(safe-area-inset-bottom)) var(--screen-left,env(safe-area-inset-left));
+ margin:auto;
+ height:min(800px,calc(min(100dvh,var(--tg-viewport-height,100dvh)) - var(--screen-top,env(safe-area-inset-top)) - var(--screen-bottom,env(safe-area-inset-bottom)) - 24px));
+ max-height:none;
+}
+#fitting-room section {height:100%;min-height:0;position:relative}
+.fitting-mirror {grid-template-rows:minmax(0,1fr);grid-template-columns:44px minmax(0,1fr) 44px}
+#fitting-room h2 {padding-inline:40px}
+#vn-character:has(.reading-figure):not(.summer-story #vn-character) {height:min(55dvh,520px);width:auto;background:none}
+#vn-character .reading-figure {display:block;height:100%;width:auto}

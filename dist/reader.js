@@ -176,7 +176,7 @@ function renderReadingScene(){
  const frames=run.pendingChoice?summerBranchFrames(run):finished?readingFrames[active][sceneIndex]:sceneFramesForRun(run);run.beat=finished?0:Math.max(0,Math.min(Number.isInteger(run.beat)?run.beat:0,frames.length-1));
  const frame=finished?{text:'Продолжение следует.'}:frames[run.beat];
  if(active===1&&!finished)applySceneRelationship(run,frame);
- if(active===1&&!finished)offerFitting(run,frame);
+ if(!finished)offerFitting(run,frame);
  audioScene=finished?null:{story:active,bg:bg.id,text:frame.text,key:[active,run.step,run.pendingChoice,run.beat].join('/')};
  if (finished) soundtrack.stop(); else syncReadingSound();
  const c=visualAssets.characters.find(c=>c.id===(frame.figure||frame.speaker)),portrait=$('#vn-character');
@@ -185,8 +185,10 @@ function renderReadingScene(){
  $('.vn-stage').classList.toggle('heroine-on-left',c?.id==='summer-heroine');
  if(!c){portraitKey='';portrait.classList.remove('is-visible');portrait.hidden=true;portrait.dataset.speaker='';}
  if(c){const costume=frame.costume||direction.costumes?.[c.id];const v=c.variants.find(v=>v.id===costume)||c.variants[0];const emotion=visualAssets.emotions.find(e=>e.id===frame.emotion)||visualAssets.emotions[0];
-  const full=active===1;
-  const file=full?figureFile(summerFigure(c.id,run)):v.file;
+  const room=personalWardrobes[active];
+  const personalLook=c.id===room?.heroine && room.outfits.find(([id])=>id===run.equippedLook);
+  const full=active===1 || Boolean(personalLook);
+  const file=full?figureFile(personalLook?personalLook[0]:summerFigure(c.id,run)):v.file;
   const nextKey=full?file:c.id+':'+v.file+':'+emotion.cell;
   const changed=portraitKey!==nextKey;if(changed)portrait.classList.remove('is-visible');
   const img=new Image();img.onload=()=>{if(request!==characterRequest)return;if(full){
