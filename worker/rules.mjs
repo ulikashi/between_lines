@@ -13,7 +13,7 @@ const economyRules = (() => {
    const run=state?.runs?.[story];
    if(run)for(let i=0;i<=Math.min(run.episode||0,99);i++)owned.push(story+'-'+i);
   }
-  return {marks:cap,pearls:15,next:0,day:day(now),owned:[...new Set(owned)]};
+  return {marks:cap,pearls:15,next:0,day:'',owned:[...new Set(owned)]};
  }
  function refresh(w,now){
   if(w.next && now>=w.next){
@@ -21,7 +21,16 @@ const economyRules = (() => {
    w.marks=Math.min(cap,w.marks+count);
    w.next=w.marks===cap?0:w.next+count*interval;
   }
-  if(w.day<day(now)){w.day=day(now);w.pearls+=3}
+ }
+ function claimGift(w,now){
+  const today=day(now);
+  if(w.day>=today)return false;
+  w.day=today;
+  w.pearls+=3;
+  w.marks+=1;
+  if(w.marks>=cap)w.next=0;
+  w.giftDay=today;
+  return true;
  }
  function buy(w,id,now,unlimited){
   // A saved sequence number makes a retried episode start a single purchase.
@@ -56,6 +65,6 @@ const economyRules = (() => {
   w.owned.push(id);
   return 200;
  }
- return {create,refresh,buy,prices,cap,interval};
+ return {create,refresh,claimGift,buy,prices,cap,interval};
 })();
 export {economyRules as rules};

@@ -218,8 +218,8 @@ export function profile(container: Element, user: TelegramUser | undefined, stat
 
 interface Pack {marks?: number, pearls?: number, stars: number}
 interface Wallet {marks: number, pearls: number, unlimited?: boolean, packs?: Record<string, Pack>}
-function WalletView({wallet, next, message, missing, purchase}: {
-  wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
+function WalletView({giftToday, wallet, next, message, missing, purchase}: {
+  giftToday: boolean, wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
 }) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -229,7 +229,7 @@ function WalletView({wallet, next, message, missing, purchase}: {
     <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>
     {message && <p role="status">{message}{missing && <Currency kind={missing}/>}</p>}
     <div className="account-line"><b>Билет каждые 4 часа</b><span>{next}</span></div>
-    <div className="account-line"><b>Подарок за вход</b><span>+3 жемчужины в новый день</span></div>
+    <div className="account-line"><b>Подарок за вход</b><span>{giftToday ? 'Сегодня начислено' : 'Каждый день'} · 3 жемчужины и 1 билет</span></div>
     {packs.length > 0 && <><h3>Пополнить баланс</h3><label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)}/> Принимаю условия покупки: выбранное количество зачисляется на этот аккаунт после оплаты. Помощь и возвраты — /paysupport в боте.</label></>}
     {packs.map(([sku,p]) => <button key={sku} className="pack" disabled={!accepted || busy} onClick={async () => {
       setBusy(true)

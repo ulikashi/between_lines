@@ -76,3 +76,9 @@ header .wallet-button{margin-left:auto;margin-right:10px;white-space:nowrap}
 .cover .bookmark[aria-pressed="true"] { background: #692e39; border-color: #cfac77; }
 .bookmark[aria-pressed="true"] svg { fill: currentColor; }
 #story-preview .preview-start .currency-icon { width: 20px; height: 20px; object-fit: contain; }
+
+dialog.daily-gift { width:min(390px,92vw); max-height:90dvh; padding:32px 20px; text-align:center; color:#f7e4c1; background:radial-gradient(ellipse at top,#592932,#29171d); border:1px solid #ab8859; border-radius:12px; }
+.daily-gift h2 { margin:0; font:normal 2rem Georgia,serif; }
+.daily-gift p { line-height:1.55; }
+.gift-items { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:16px 0; border-block:1px solid #a88b5959; }
+.gift-items span { display:inline-flex; align-items:center; gap:6px; }

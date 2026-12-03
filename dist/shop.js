@@ -18,18 +18,33 @@ async function walletRequest(item){
   balance=await r.json();
   serverOffset=balance.now-Date.now();
   updateBalance();
+  if(balance.gift)showDailyGift();
   return r.ok;
  }
  const local=()=>{
   const now=Date.now();
   const w=JSON.parse(localStorage.getItem(walletKey)||'null')||economyRules.create(state,now);
   economyRules.refresh(w,now);
+  const gift=economyRules.claimGift(w,now);
   const status=item?economyRules.buy(w,item,now,false):200;
   if(status===409)throw Error('stale');
   const ok=status===200;
-  localStorage.setItem(walletKey,JSON.stringify(w));balance=w;updateBalance();return ok;
+  localStorage.setItem(walletKey,JSON.stringify(w));balance=w;updateBalance();
+  if(gift)showDailyGift();
+  return ok;
  };
  return navigator.locks? navigator.locks.request(walletKey,local):local();
+}
+function showDailyGift(){
+ const dialog=document.createElement('dialog');
+ dialog.className='daily-gift';
+ dialog.setAttribute('aria-labelledby','daily-gift-title');
+ dialog.innerHTML='<h2 id="daily-gift-title">Добро пожаловать!</h2><p>Мы скучали. Вот маленький подарок для твоей следующей главы.</p>'
+  +'<div class="gift-items"><span>'+currencyIcon('pearl')+'3 жемчужины</span><span>'+currencyIcon('bookmark')+'1 билет</span></div>'
+  +'<p>Уже на твоём балансе</p><form method="dialog"><button class="story-details" autofocus>Спасибо</button></form>';
+ document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.showModal();
 }
 function updateBalance(){
  const w=balance;
@@ -52,7 +67,7 @@ function showWallet(message='', missing){
  const minutes=w?.next?Math.max(0,Math.ceil((w.next-Date.now()-serverOffset)/60000)):0;
  const next = minutes && !w?.unlimited ? 'Следующий через '+Math.floor(minutes/60)+' ч '+minutes%60+' мин' : 'До 3 билетов в запасе';
  info('');
- ReaderViews.wallet($('#info-content'), {wallet:w, next, message, missing, purchase:async sku=>{
+ ReaderViews.wallet($('#info-content'), {wallet:w, giftToday:!!w?.giftDay && w.giftDay===new Date(Date.now()+serverOffset+3*3600000).toISOString().slice(0,10), next, message, missing, purchase:async sku=>{
    try{
     const r=await fetch('/api/stars',{method:'POST',headers:{'X-Telegram-Init-Data':shopTelegram,'Content-Type':'application/json'},body:JSON.stringify({sku})});
     if(!r.ok)throw Error();

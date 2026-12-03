@@ -35,9 +35,10 @@ export class ReaderProfile {
    const {item,unlimited}=await request.json();
    return this.store.transaction(async tx=>{
     const now=Date.now(), w=await wallet(tx,now);
+    const gift=rules.claimGift(w,now);
     const status=item===undefined?200:rules.buy(w,item,now,unlimited);
     await tx.put('wallet',w);
-    return json({...w,unlimited,now},status);
+    return json({...w,unlimited,now,gift},status);
    });
   }
   const path=new URL(request.url).pathname;
