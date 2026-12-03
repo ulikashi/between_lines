@@ -33,42 +33,49 @@ $('[data-home]').onclick = openHome;
 $('.logo').onclick = event => { event.preventDefault(); openHome(); };
 $('#profile').onclick = () => showReaderProfile();
 
-// Keep taps and keyboard activation native. Capture only horizontal drags.
+// Capture on the pressed tab so a stationary touch keeps its native click.
 function enableTabScrubbing(bar) {
  const tabs = Array.from(bar.querySelectorAll('.nav'));
  let gesture = null;
  let suppressClick = false;
- function position(x) {
-   const first = tabs[0].getBoundingClientRect();
-   return Math.max(0, Math.min(tabs.length - 1, (x - first.left) / first.width - 0.5));
+ function dragPosition(x) {
+   const offset = (x - gesture.x) / gesture.width;
+   return Math.max(0, Math.min(tabs.length - 1, gesture.start + offset));
  }
  function reset() {
    gesture = null;
-   bar.classList.remove('scrubbing');
+   bar.classList.remove('scrubbing','holding');
    bar.style.removeProperty('--scrub-offset');
  }
  bar.addEventListener('pointerdown', event => {
    if (!event.isPrimary || event.button !== 0) return;
    suppressClick = false;
-   gesture = {id:event.pointerId, x:event.clientX, dragging:false};
+   const tab = event.target.closest('.nav');
+   if (!tab) return;
+   const width = tab.getBoundingClientRect().width;
+   const transform = getComputedStyle(bar, '::before').transform;
+   const start = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41 / width;
+   gesture = {id:event.pointerId, x:event.clientX, width, start, dragging:false};
+   tab.setPointerCapture(event.pointerId);
+   bar.classList.add('holding');
  });
  bar.addEventListener('pointermove', event => {
    if (event.pointerId !== gesture?.id) return;
    if (!gesture.dragging) {
-     if (Math.abs(event.clientX - gesture.x) < 4) return;
+     if (Math.abs(event.clientX - gesture.x) < 3) return;
      gesture.dragging = true;
-     bar.setPointerCapture(event.pointerId);
      bar.classList.add('scrubbing');
    }
-   bar.style.setProperty('--scrub-offset', position(event.clientX) * 100 + '%');
+   bar.style.setProperty('--scrub-offset', dragPosition(event.clientX) * 100 + '%');
  });
  bar.addEventListener('pointerup', event => {
    if (event.pointerId !== gesture?.id) return;
-   const dragging = gesture.dragging;
+   const dragging = gesture.dragging || Math.abs(event.clientX - gesture.x) >= 3;
+   const destination = Math.round(dragPosition(event.clientX));
    reset();
    if (dragging) {
      suppressClick = true;
-     tabs[Math.round(position(event.clientX))].click();
+     tabs[destination].click();
    }
  });
  bar.addEventListener('click', event => {
@@ -80,7 +87,6 @@ function enableTabScrubbing(bar) {
  }, true);
  for (const type of ['pointercancel','lostpointercapture']) {
    bar.addEventListener(type, event => {
-     if (type === 'lostpointercapture' && event.target !== bar) return;
      if (event.pointerId === gesture?.id) reset();
    });
  }
