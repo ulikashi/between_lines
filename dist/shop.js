@@ -33,7 +33,9 @@ async function walletRequest(item){
 }
 function updateBalance(){
  const w=balance;
- walletButton.innerHTML=(w.unlimited?'∞':w.marks)+currencyIcon('bookmark')+'　'+(w.unlimited?'∞':w.pearls)+currencyIcon('pearl');
+ const marks=w.unlimited?'∞':w.marks, pearls=w.unlimited?'∞':w.pearls;
+ walletButton.innerHTML='<span>'+marks+currencyIcon('bookmark')+'</span><span>'+pearls+currencyIcon('pearl')+'</span>';
+ walletButton.setAttribute('aria-label','Баланс и магазин. Билеты: '+marks+', жемчужины: '+pearls);
 }
 function priceTag(id,cost){return balance?.owned.includes(id)?'Открыто':cost}
 async function spend(item,then){
