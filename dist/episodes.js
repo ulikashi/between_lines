@@ -5,17 +5,17 @@ const moonTrait = { ingenuity: 'truth', humanism: 'trust', training: 'boundary' 
 const storyTraits = [
   [
     {key:cityTrait.skepticism, label:'Скептицизм', icon:'city-evidence', detail:'Сверяешь даты, проверяешь показания.'},
-    {key:cityTrait.sixthSense, label:'Чутьё на незримое', icon:'city-beacon', detail:'Откликаешься на знаки по ту сторону тумана.'},
+    {key:cityTrait.sixthSense, label:'Чутьё', icon:'city-beacon', detail:'Откликаешься на знаки по ту сторону тумана.'},
     {key:cityTrait.loyalty, label:'Преданность', icon:'city-locket', detail:'Остаёшься рядом с теми, кого город отнимает.'}
   ],
   [
-    {key:summerTrait.voice, label:'Авторский голос', icon:'riviera-nib', detail:'Находишь свои слова и решаешь, как прозвучит твоя история.'},
+    {key:summerTrait.voice, label:'Самобытность', icon:'riviera-nib', detail:'Находишь свои слова и решаешь, как прозвучит твоя история.'},
     {key:summerTrait.zest, label:'Жизнелюбие', icon:'riviera-citrus', detail:'Находишь время для поцелуя, прогулки или завтрака вдвоём.'},
-    {key:summerTrait.business, label:'Деловая хватка', icon:'riviera-contract', detail:'Защищаешь права на книгу и договариваешься об условиях.'}
+    {key:summerTrait.business, label:'Хватка', icon:'riviera-contract', detail:'Защищаешь права на книгу и договариваешься об условиях.'}
   ],
   [
-    {key:moonTrait.training, label:'Лётная выучка', icon:'orbital-gyro', detail:'Держишь порядок действий даже при аварии.'},
-    {key:moonTrait.ingenuity, label:'Изобретательность', icon:'orbital-circuit', detail:'Находишь новое применение технике станции.'},
+    {key:moonTrait.training, label:'Выучка', icon:'orbital-gyro', detail:'Держишь порядок действий даже при аварии.'},
+    {key:moonTrait.ingenuity, label:'Смекалка', icon:'orbital-circuit', detail:'Находишь новое применение технике станции.'},
     {key:moonTrait.humanism, label:'Гуманизм', icon:'orbital-visor', detail:'Признаёшь за каждым на борту право на имя и голос.'}
   ]
 ];
