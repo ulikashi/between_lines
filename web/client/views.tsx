@@ -1,0 +1,365 @@
+import { useState, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+
+interface Story {
+  id: number
+  title: string
+  tags: string[]
+  place: string
+  description: string
+}
+interface Progress {
+  episode?: number
+  step: number
+  beat?: number
+}
+interface LibraryState {
+  saved: number[]
+  runs: Partial<Record<number, Progress>>
+}
+type Cover = (story: Story) => string
+const roots = new WeakMap<Element, Root>()
+
+function paint(container: Element, view: ReactNode) {
+  let root = roots.get(container)
+  if (!root) {
+    root = createRoot(container)
+    roots.set(container, root)
+  }
+  const current = root
+  flushSync(() => current.render(view))
+}
+
+export function applicationShell(container: Element) {
+  paint(container, <>
+    <header>
+    <a className="logo" href="#" aria-label="На главную">
+    <span className="mark">M</span>между<br/>строк<span className="logo-dot">®</span>
+    </a>
+    <button id="profile" className="profile" aria-label="Мой читательский профиль">
+    </button>
+    </header>
+    <main>
+    <section id="frontispiece" aria-labelledby="feature-title">
+    </section>
+    <section className="library" id="library" hidden>
+    <div className="section-heading">
+    <h2 id="section-title">Коллекция историй<span>03</span>
+    </h2>
+    </div>
+    <div className="filter-row">
+    <div className="filters">
+    <button className="chip selected" data-filter="Все">Все истории</button>
+    <button className="chip" data-filter="Романтика">Романтика</button>
+    <button className="chip" data-filter="Мистика">Мистика</button>
+    <button className="chip" data-filter="Драма">Драма</button>
+    <button className="chip" data-filter="Приключения">Приключения</button>
+    </div>
+    <label className="search">⌕ <input placeholder="Найти историю" aria-label="Найти историю"/>
+    </label>
+    </div>
+    <div id="cards" className="cards">
+    </div>
+    </section>
+    </main>
+    <footer>
+    <span>между строк © 2026</span>
+    <button id="about">О проекте </button>
+    </footer>
+    <nav className="library-tabs" aria-label="Разделы библиотеки">
+    <button className="nav active" data-home=""><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8 M5 10v11h5v-7h4v7h5V10"/></svg>Главная</button>
+    <button className="nav" data-view="all"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15"/></svg>Истории</button>
+    <button className="nav" data-view="mine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4H7a3 3 0 0 0 0 6h13 M18 4v6 M20 13H6a3 3 0 0 0 0 6h14 M18 13v6"/></svg>Мои <span id="mycount">0</span>
+    </button>
+    <button className="nav" data-view="saved"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z"/></svg>Избранное</button>
+    </nav>
+    <dialog id="reader">
+    <div className="reader-top">
+    <button id="exit" aria-label="Закрыть историю"> В библиотеку</button>
+    <span id="reader-title">
+    </span>
+    <button id="restart">Начать заново </button>
+    </div>
+    <div className="progress">
+    <div id="bar">
+    </div>
+    </div>
+    <div className="reader-layout">
+    <div className="reader-art">
+    <img id="scene-image" alt="Атмосфера истории"/>
+    <div>
+    <span id="chapter-label">
+    </span>
+    <h2 id="scene-title">
+    </h2>
+    </div>
+    </div>
+    <article>
+    <div id="stats">
+    </div>
+    <div id="story-text">
+    </div>
+    <div id="choices">
+    </div>
+    <p className="autosave">◦ Прогресс сохраняется автоматически в этом браузере</p>
+    </article>
+    </div>
+    </dialog>
+    <dialog id="info">
+    <button className="close" aria-label="Закрыть">×</button>
+    <div id="info-content">
+    </div>
+    </dialog>
+  </>)
+}
+
+export function feature(container: Element, story: Story, run: Progress | undefined, image: string, openLibrary: () => void) {
+  paint(container, <>
+    <article className="feature"><img className="feature-art" src={image} alt="" />
+      <div className="feature-copy">
+        <p className="folio">{run ? 'Твоя закладка · Серия '+((run.episode ?? 0)+1) : 'История для первого знакомства'}</p>
+        <p className="feature-place">{story.place}</p><h1 id="feature-title">{story.title}</h1>
+        <p>{story.description}</p>
+        <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
+          {run ? 'Продолжить чтение' : 'Заглянуть в историю'} →</button>
+      </div>
+    </article>
+    <div className="collection-link"><div><h2>Коллекция историй</h2><p>Выбирай реплики и решай, кому доверится героиня.</p></div>
+      <button aria-label="Открыть коллекцию историй" onClick={openLibrary}>→</button></div>
+  </>)
+}
+
+function Card({story, saved, image}: {story: Story, saved: boolean, image: string}) {
+  return <article className="card">
+    <div className="cover"><img src={image} alt="" loading="lazy" />
+      <button className="card-open" data-preview={story.id} aria-label={'Об истории «'+story.title+'»'} />
+      {story.id === 2 && <span className="cover-label">В разработке</span>}
+      <button className="bookmark" data-save={story.id} aria-label={'Избранное: '+story.title} aria-pressed={saved}>
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path d="M12 20S3 14.3 3 8.6C3 3.8 9.3 2.8 12 7c2.7-4.2 9-3.2 9 1.6C21 14.3 12 20 12 20Z"/></svg>
+      </button></div>
+    <h3><button className="preview-name" data-preview={story.id}>{story.title}</button></h3>
+    <div className="story-summary"><p>{story.description}</p><button className="story-details" data-preview={story.id}>
+      {story.id === 2 ? 'Об истории' : 'Открыть историю'} <span aria-hidden="true">→</span>
+    </button></div>
+  </article>
+}
+
+export function library(cards: Element, heading: Element, stories: Story[], state: LibraryState,
+  view: 'all'|'saved'|'mine', filter: string, query: string, image: Cover) {
+  const list = stories.filter(s => (view === 'all' || (view === 'saved' ? state.saved.includes(s.id) : state.runs[s.id]))
+    && (filter === 'Все' || s.tags.includes(filter)) && s.title.toLowerCase().includes(query))
+  paint(cards, list.length ? list.map(s => <Card key={s.id} story={s} saved={state.saved.includes(s.id)} image={image(s)} />)
+    : <p className="empty">Здесь пока тихо.<br/>Выбери историю в библиотеке или попробуй другой поиск.</p>)
+  paint(heading, <>{view === 'mine' ? 'Мои истории' : view === 'saved' ? 'Избранное' : 'Коллекция историй'}
+    <span>{String(list.length).padStart(2,'0')}</span></>)
+}
+
+export function preview(dialog: HTMLDialogElement, story: Story, image: string, episodes: number, started: boolean, play: () => void) {
+  paint(dialog, <>
+    <button className="preview-close" aria-label="Закрыть" onClick={() => dialog.close()}>×</button>
+    <div className="preview-heading"><img src={image} width="1024" height="1536" alt=""/>
+      <div><p className="preview-genre">{story.tags.join(' · ')}</p><h2 id="preview-title">{story.title}</h2>
+        <p className="preview-status">{story.id === 2 ? 'В разработке' : episodes + (story.id === 0 ? ' серии' : ' серий')}</p>
+        <p className="preview-description">{story.description}</p>
+        {story.id !== 2 && <button className="primary preview-start" onClick={() => {dialog.close(); play()}}>
+          {started ? 'Продолжить чтение' : <>Начать читать · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>}
+      </div></div></>)
+  dialog.showModal()
+}
+
+export function choices(container: Element, labels: string[]) {
+  paint(container, labels.map((label, index) => <button key={index} data-choice={index}>{label}</button>))
+}
+
+function Currency({kind}: {kind: 'bookmark'|'pearl'}) {
+  return <img className="currency-icon" width="24" height="24" src={'assets/ornaments/'+kind+'.svg'} alt={kind === 'bookmark' ? 'Билет' : 'Жемчужина'}/>
+}
+
+interface Look {
+  title: string
+  name: string
+  image: string
+  browsing: boolean
+  single: boolean
+  price: number
+  owned: boolean
+}
+export function fitting(dialog: HTMLDialogElement, look: Look, turn: (delta: number) => void, wear: () => void) {
+  paint(dialog, <section><button type="button" id="close-wardrobe" aria-label="Закрыть гардероб" hidden={!look.browsing} onClick={() => dialog.close()}>×</button>
+    <h2 id="fitting-title">{look.title}</h2><div className="fitting-mirror">
+      <button type="button" data-turn="-1" aria-label="Предыдущий наряд" disabled={look.single} onClick={() => turn(-1)}>‹</button>
+      <img id="fitting-figure" draggable={false} src={look.image} alt={look.name+' в полный рост'}/>
+      <button type="button" data-turn="1" aria-label="Следующий наряд" disabled={look.single} onClick={() => turn(1)}>›</button>
+    </div><div className="fitting-details" aria-live="polite"><h3 id="look-name">{look.name}</h3>
+      <p id="look-terms">{look.browsing || !look.price ? 'Бесплатно' : look.owned ? 'Открыто' : <>{look.price}<Currency kind="pearl"/></>}</p></div>
+    <button id="wear-look" onClick={wear}>Надеть</button></section>)
+}
+
+interface TelegramUser {first_name?: string, photo_url?: string}
+function Portrait({name, url}: {name: string, url?: string}) {
+  const [loaded, setLoaded] = useState(false)
+  return <span className="portrait">
+    {!loaded && Array.from(name)[0]}
+    {url?.startsWith('https://') && <img alt="" hidden={!loaded} referrerPolicy="no-referrer"
+      src={url} onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}/>}
+  </span>
+}
+export function profile(container: Element, user: TelegramUser | undefined, state: LibraryState, story: Story, open: () => void) {
+  const name = user?.first_name || 'Мой профиль'
+  const run = state.runs[story.id]
+  paint(container, <><div className="folio">Читательский профиль</div>
+    <div className="identity"><Portrait name={name} url={user?.photo_url}/><h2>{name}</h2></div>
+    <div className="account-grid"><div><strong>{Object.keys(state.runs).length}</strong>Начато историй</div>
+      <div><strong>{state.saved.length}</strong>В избранном</div></div>
+    <div className="account-line"><b>Подписка Premium</b><span>Не подключена</span></div>
+    <div className="account-line"><b>{run ? 'Твоя закладка' : 'Первая история'}</b>
+      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((run.episode ?? 0)+1)} →</button></div></>)
+}
+
+interface Pack {marks?: number, pearls?: number, stars: number}
+interface Wallet {marks: number, pearls: number, unlimited?: boolean, packs?: Record<string, Pack>}
+function WalletView({wallet, next, message, missing, purchase}: {
+  wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
+}) {
+  const [accepted, setAccepted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const packs = Object.entries(wallet?.packs ?? {})
+  return <><div className="folio">Кошелёк читателя</div><h2>Баланс</h2><div className="account-grid wallet-grid">
+    <div><Currency kind="bookmark"/><strong>{wallet?.unlimited ? '∞' : wallet?.marks ?? '—'}</strong><b>Билеты</b><small>Для новых серий</small></div>
+    <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>
+    {message && <p role="status">{message}{missing && <Currency kind={missing}/>}</p>}
+    <div className="account-line"><b>Билет каждые 4 часа</b><span>{next}</span></div>
+    <div className="account-line"><b>Подарок за вход</b><span>+3 жемчужины в новый день</span></div>
+    {packs.length > 0 && <><h3>Пополнить баланс</h3><label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)}/> Принимаю условия покупки: выбранное количество зачисляется на этот аккаунт после оплаты. Помощь и возвраты — /paysupport в боте.</label></>}
+    {packs.map(([sku,p]) => <button key={sku} className="pack" disabled={!accepted || busy} onClick={async () => {
+      setBusy(true)
+      try { await purchase(sku) } finally { setBusy(false) }
+    }}>{p.marks || p.pearls}<Currency kind={p.marks ? 'bookmark' : 'pearl'}/><b>{p.stars} ★</b></button>)}</>
+}
+export function wallet(container: Element, props: Parameters<typeof WalletView>[0]) {
+  paint(container, <WalletView {...props}/>)
+}
+export function clear(container: Element) {
+  roots.get(container)?.unmount()
+  roots.delete(container)
+}
+
+export function readerStage(container: Element) {
+  paint(container, <>
+    <button id="vn-menu-toggle" aria-label="Меню истории" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path d="M5 8h14M5 16h14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>
+    </button>
+    <div className="vn-stage" tabIndex={0} aria-label="История. Нажмите для следующей реплики">
+    <div className="vn-background" aria-hidden="true">
+    </div>
+    <div className="vn-vignette" aria-hidden="true">
+    </div>
+    <div id="vn-character" role="img" hidden>
+    </div>
+    <section className="vn-dialogue" aria-label="Текст истории">
+    <div className="vn-speaker" hidden>
+    <span id="vn-name">
+    </span>
+    </div>
+    <div className="vn-dialogue-content">
+    <div id="vn-live" aria-live="polite" aria-atomic="true">
+    <p id="story-text">
+    </p>
+    </div>
+    <div id="choices">
+    </div>
+    </div>
+    </section>
+    </div>
+  </>)
+}
+
+export function readingMenu(container: Element) {
+  paint(container, <>
+    <header className="reading-cover">
+    <span id="menu-story">
+    </span>
+    <h2 id="menu-episode">
+    </h2>
+    </header>
+ <div className="reading-controls">
+  <h3>Настройки чтения</h3>
+  <label className="reading-option">
+    <span>Звуки истории</span>
+    <input type="range" id="reading-sound" min="0" max="100" aria-label="Звуки истории"/>
+    </label>
+  <label className="reading-option">
+    <span>Музыка</span>
+    <input type="range" id="reading-music" min="0" max="100" aria-label="Музыка"/>
+    </label>
+  <label className="reading-option">Крупный шрифт <input type="checkbox" id="reading-large" role="switch"/>
+    </label>
+  <button id="vn-resume" autoFocus>Продолжить чтение</button>
+  <div className="reading-links">
+    <button id="vn-home">На главный экран</button>
+    <button id="vn-reset">Начать заново</button>
+    </div>
+ </div>
+  </>)
+}
+
+export function nameForm(container: Element) {
+  paint(container, <>
+    <form id="name-form">
+    <button type="button" className="name-close" aria-label="Закрыть">×</button>
+    <p className="eyebrow">ВАША ИСТОРИЯ</p>
+    <h2 id="name-title">Как вас зовут?</h2>
+    <p id="name-context">
+    </p>
+    <label htmlFor="hero-name">Имя героини</label>
+    <input id="hero-name" name="hero-name" maxLength={32} autoComplete="given-name" placeholder="Ваше имя"/>
+    <p className="name-hint" id="name-hint">
+    </p>
+    <button className="name-start" type="submit">Начать историю</button>
+    </form>
+  </>)
+}
+
+type Stat = 'truth' | 'trust' | 'boundary'
+interface EpisodeResult {
+  city: boolean
+  story: string
+  title: string
+  number: number
+  note: string
+  decision?: string
+  totals: Partial<Record<Stat, number>>
+  baseline: Partial<Record<Stat, number>>
+  next?: () => void
+  replay: () => void
+  home: () => void
+}
+export function finale(container: Element, result: EpisodeResult) {
+  const {city, title, number, note, decision, totals, baseline} = result
+  const actions = <>
+    {result.next && <button id="episode-next" onClick={result.next}>Следующая серия · 1 <Currency kind="bookmark"/></button>}
+    <button id="episode-replay" onClick={result.replay}>Пройти серию заново · 1 <Currency kind="bookmark"/></button>
+    <button id="episode-home" onClick={result.home}>На главный экран</button></>
+  const stats: [Stat,string][] = city
+    ? [['truth','Наблюдательность'],['trust','Доверие к людям'],['boundary','Решительность']]
+    : [['trust','Мягкость'],['truth','Честность'],['boundary','Опора на себя']]
+  const rows = stats.map(([key,label]) => ({key,label,total:totals[key] ?? 0,gain:(totals[key] ?? 0)-(baseline[key] ?? 0)}))
+  paint(container, city ? <article className="city-record"><div className="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></div>
+    <section className="city-page"><p className="city-dateline">Уиткомб / Серия {number} завершена</p>
+      <h2 id="finale-title">{title}</h2><p className="city-entry">{note}</p>
+      {decision && <p className="city-decision"><small>Твой последний выбор</small>{decision}</p>}
+      <table><caption>Характер героини</caption><thead><tr><td/><th scope="col">Всего</th><th scope="col">За серию</th></tr></thead>
+        <tbody>{rows.map(s=><tr key={s.key}><th scope="row">{s.label}</th><td>{s.total}</td><td>+{s.gain}</td></tr>)}</tbody></table>
+      <div className="city-actions">{actions}</div></section></article>
+    : <div className="finale-postcard"><div className="finale-view"><div className="finale-caption"><p>{result.story}</p>
+      <span>Лето, которое останется с тобой</span></div></div><section className="finale-letter"><div className="finale-lemon" aria-hidden="true"/>
+      <p className="finale-kicker">Серия {number} завершена</p><h2 id="finale-title">{title}</h2>
+      <div className="finale-stats" aria-label="Характер героини">{rows.map(s=><div key={s.key} className="finale-stat">
+        <img className="stat-icon" src={'assets/ornaments/stat-'+s.key+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
+        <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>
+        <span className="stat-gain" aria-label={'За серию плюс '+s.gain}>(+{s.gain})</span></div>)}</div>
+      <div className="finale-actions">{actions}</div><div className="finale-flourish" aria-hidden="true"/></section></div>)
+}

@@ -10,5 +10,5 @@ listeners.click({target:{closest:()=>({})},button:0});assert.equal(ctx.state.run
 listeners.pointerdown({clientX:0,clientY:0});listeners.pointermove({clientX:0,clientY:25});tap();assert.equal(ctx.state.runs[0].beat,1);
 listeners.pointerdown({clientX:0,clientY:0});tap();assert.equal(ctx.state.runs[0].beat,2);tap();assert.equal(ctx.state.runs[0].beat,2);assert.equal(ctx.state.runs[0].step,0);assert.equal(ctx.state.runs[0].trust,2);
 ctx.state.runs[0].beat=0;listeners.keydown({target,key:' ',preventDefault(){}});assert.equal(ctx.state.runs[0].beat,1);
-const markup=source.split('reader.innerHTML=`')[1].split('`;')[0];for(const id of ['vn-position','vn-next','vn-back','stats','bar','scene-title','chapter-label','reader-title','vn-delivery'])assert(!markup.includes('id="'+id+'"'));
+const markup=fs.readFileSync('web/client/views.tsx','utf8').split('export function readerStage(')[1].split('export function readingMenu(')[0];for(const id of ['vn-position','vn-next','vn-back','stats','bar','scene-title','chapter-label','reader-title','vn-delivery'])assert(!markup.includes('id="'+id+'"'));
 assert(source.includes("$('.vn-speaker').hidden=!c||!frame.speaker"));console.log('PASS: tap/keyboard navigation, menu blocking, no accidental choice or drag advance, hidden stats, no counters/headings, narrator label hidden');

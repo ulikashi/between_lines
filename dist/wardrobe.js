@@ -48,13 +48,6 @@ $('#vn-menu-toggle').before(wardrobeButton);
 const fittingRoom = document.createElement('dialog');
 fittingRoom.id='fitting-room';
 fittingRoom.setAttribute('aria-labelledby','fitting-title');
-fittingRoom.innerHTML=`<section><button type="button" id="close-wardrobe" aria-label="Закрыть гардероб" hidden>×</button><h2 id="fitting-title"></h2><div class="fitting-mirror">
- <button type="button" data-turn="-1" aria-label="Предыдущий наряд">‹</button>
- <img id="fitting-figure" draggable="false" alt="">
- <button type="button" data-turn="1" aria-label="Следующий наряд">›</button>
- </div><div class="fitting-details" aria-live="polite">
- <h3 id="look-name"></h3><p id="look-terms"></p></div>
- <button id="wear-look">Надеть</button></section>`;
 document.body.append(fittingRoom);
 let fittingIndex = 0;
 let browsingWardrobe=false;
@@ -67,37 +60,31 @@ wardrobeButton.onclick=()=>{
  displayFitting();
  fittingRoom.showModal();
 };
-$('#close-wardrobe').onclick=()=>fittingRoom.close();
 function displayFitting(){
  const entry=fittingEntry();
- $('#close-wardrobe').hidden=!browsingWardrobe;
  const [id,name]=entry.outfits[fittingIndex];
- $('#fitting-title').textContent=entry.title;
- $('#fitting-figure').src=figureFile(id);
- $('#fitting-figure').alt=name+' в полный рост';
- fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.disabled=entry.outfits.length===1);
- $('#look-name').textContent=name;
- const price=economyRules.prices[id];
- $('#look-terms').innerHTML=browsingWardrobe || !price ? 'Бесплатно' : priceTag(id,price+currencyIcon('pearl'));
+ ReaderViews.fitting(fittingRoom, {
+  title:entry.title, name, image:figureFile(id), browsing:browsingWardrobe,
+  single:entry.outfits.length===1, price:economyRules.prices[id] || 0,
+  owned:Boolean(balance?.owned.includes(id))
+ }, turnLook, wearLook);
 }
 function turnLook(delta){const count=fittingEntry().outfits.length;fittingIndex=(fittingIndex+delta+count)%count;displayFitting()}
-fittingRoom.querySelectorAll('[data-turn]').forEach(button=>button.onclick=()=>turnLook(Number(button.dataset.turn)));
 fittingRoom.addEventListener('keydown',event=>{
  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();turnLook(event.key==='ArrowLeft'?-1:1)}
 });
 let swipeStart;
-const mirror=fittingRoom.querySelector('.fitting-mirror');
-mirror.addEventListener('pointerdown',event=>{
- if(event.target.closest('button'))return;
+fittingRoom.addEventListener('pointerdown',event=>{
+ if(!event.target.closest('.fitting-mirror') || event.target.closest('button'))return;
  swipeStart=event.clientX;
- mirror.setPointerCapture(event.pointerId);
+ fittingRoom.setPointerCapture(event.pointerId);
 });
-mirror.addEventListener('pointerup',event=>{
+fittingRoom.addEventListener('pointerup',event=>{
  if(swipeStart!=null && Math.abs(event.clientX-swipeStart)>40)
   turnLook(event.clientX<swipeStart?1:-1);
  swipeStart=null;
 });
-mirror.addEventListener('pointercancel',()=>{swipeStart=null});
+fittingRoom.addEventListener('pointercancel',()=>{swipeStart=null});
 function wearLook(){
  const run=state.runs[1];
  if(!fittingRoom.open)return;
@@ -117,7 +104,6 @@ function wearLook(){
  save();fittingRoom.close();showScene();
  });
 }
-$('#wear-look').onclick=wearLook;
 fittingRoom.addEventListener('cancel',event=>{event.preventDefault();fittingRoom.close();if(!browsingWardrobe)closeReader()});
 function needsFitting(run,frame){
  return !run.pendingChoice && run.outfits?.[run.step]==null &&

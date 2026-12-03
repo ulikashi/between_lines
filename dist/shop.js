@@ -41,43 +41,22 @@ async function spend(item,then){
  walletBusy=true;
  try{
   if(await walletRequest(item))then();
-  else showWallet('Недостаточно '+(item.includes('-')?currencyIcon('bookmark'):currencyIcon('pearl')));
+  else showWallet('Недостаточно ',item.includes('-')?'bookmark':'pearl');
  }catch{showWallet('Не удалось проверить баланс. Попробуй ещё раз.')}
  finally{walletBusy=false}
 }
-function showWallet(message=''){
+function showWallet(message='', missing){
  const w=balance;
  const minutes=w?.next?Math.max(0,Math.ceil((w.next-Date.now()-serverOffset)/60000)):0;
- const amount = key => w?.unlimited ? '∞' : w?.[key] ?? '—';
  const next = minutes && !w?.unlimited ? 'Следующий через '+Math.floor(minutes/60)+' ч '+minutes%60+' мин' : 'До 3 билетов в запасе';
- info(`<div class="folio">Кошелёк читателя</div><h2>Баланс</h2><div class="account-grid wallet-grid"><div>${currencyIcon('bookmark')}<strong>${amount('marks')}</strong><b>Билеты</b><small>Для новых серий</small></div><div>${currencyIcon('pearl')}<strong>${amount('pearls')}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>${message ? '<p role="status">'+message+'</p>' : ''}<div class="account-line"><b>Билет каждые 4 часа</b><span>${next}</span></div><div class="account-line"><b>Подарок за вход</b><span>+3 жемчужины в новый день</span></div>`);
- const box=$('#info-content');
- let consent;
- if(Object.keys(w?.packs||{}).length){
-  const terms=document.createElement('label');
-  consent=document.createElement('input');
-  consent.type='checkbox';
-  terms.append(consent,' Принимаю условия покупки: выбранное количество зачисляется на этот аккаунт после оплаты. Помощь и возвраты — /paysupport в боте.');
-  box.insertAdjacentHTML('beforeend','<h3>Пополнить баланс</h3>');
-  terms.className='purchase-terms';
-  box.append(terms);
- }
- for(const [sku,p] of Object.entries(w?.packs||{})){
-  const button=document.createElement('button');
-  button.className='pack';
-  button.innerHTML=(p.marks?p.marks+currencyIcon('bookmark'):p.pearls+currencyIcon('pearl'))+'<b>'+p.stars+' ★</b>';
-  button.disabled=!consent.checked;
-  consent.addEventListener('change',()=>button.disabled=!consent.checked);
-  button.onclick=async()=>{
-   button.disabled=true;
+ info('');
+ ReaderViews.wallet($('#info-content'), {wallet:w, next, message, missing, purchase:async sku=>{
    try{
     const r=await fetch('/api/stars',{method:'POST',headers:{'X-Telegram-Init-Data':shopTelegram,'Content-Type':'application/json'},body:JSON.stringify({sku})});
     if(!r.ok)throw Error();
     window.Telegram.WebApp.openInvoice((await r.json()).url,async status=>{try{await walletRequest();showWallet(status==='paid'?'Оплата прошла. Зачисление может занять несколько секунд.':status==='pending'?'Telegram обрабатывает оплату.':'')}catch{showWallet('Проверь баланс после подключения.')}});
-   }catch{showWallet('Не удалось открыть счёт.')}finally{button.disabled=false}
-  };
-  box.append(button);
- }
+   }catch{showWallet('Не удалось открыть счёт.')}
+ }});
 }
 walletButton.onclick=async()=>{try{await walletRequest();showWallet()}catch{showWallet('Баланс временно недоступен.')}};
 const refreshWallet=()=>{if(!document.hidden&&!walletBusy){walletBusy=true;walletRequest().catch(()=>{}).finally(()=>walletBusy=false)}};

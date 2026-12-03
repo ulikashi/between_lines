@@ -9,16 +9,8 @@ document.addEventListener('click', event => {
  const trigger = event.target.closest('[data-preview]');
  if (!trigger) return;
  const story = stories[Number(trigger.dataset.preview)];
- const available = story.id !== 2;
- preview.innerHTML = `<button class="preview-close" aria-label="Закрыть">×</button><div class="preview-heading"><img src="${imageUrl(story)}" width="1024" height="1536" alt=""><div><p class="preview-genre">${story.tags.join(' · ')}</p><h2 id="preview-title">${story.title}</h2><p class="preview-status">${story.id===1 ? summerEpisodes.length+' серий' : available ? '3 серии' : 'В разработке'}</p><p class="preview-description">${story.description}</p>${available ? '<button class="primary preview-start"></button>' : ''}</div></div>`;
- preview.querySelector('.preview-close').onclick = () => preview.close();
- if (available) {
-  const start = preview.querySelector('.preview-start');
-  start.textContent = state.runs[story.id] ? 'Продолжить чтение' : 'Начать читать';
-  if(!state.runs[story.id])start.insertAdjacentHTML('beforeend',' · 1 '+currencyIcon('bookmark'));
-  start.onclick = () => { preview.close(); play(story.id); };
- }
- preview.showModal();
+ ReaderViews.preview(preview, story, imageUrl(story), story.id === 1 ? summerEpisodes.length : 3,
+   Boolean(state.runs[story.id]), () => play(story.id));
 });
 const finale=document.createElement('dialog');finale.id='summer-finale';finale.setAttribute('aria-labelledby','finale-title');document.body.append(finale);
 const cityCaseNotes = {
@@ -29,28 +21,21 @@ const cityCaseNotes = {
  'Проба голоса':'На обороте детской фотографии Эдит написано: «В первый раз после возвращения».',
  'Последний по списку':'Том спит за стеной. Кто дал девочке в жёлтом наш номер телефона?'
 };
-function cityFinale(run, episode, baseline, actions){
- const entries=[['truth','Наблюдательность'],['trust','Доверие к людям'],['boundary','Решительность']];
- const rows=entries.map(([key,label])=>{
-  const total=run[key]||0, gain=total-(baseline[key]||0);
-  return `<tr><th scope="row">${label}</th><td>${total}</td><td>+${gain}</td></tr>`;
- }).join('');
- const last=episode.end-1, choice=stories[0].scenes[last][2][run.decisions?.[last]];
- return `<article class="city-record"><div class="city-mast"><span>Пока город спит</span><span>Октябрь 1958</span></div>
- <section class="city-page"><p class="city-dateline">Уиткомб / Серия ${(run.episode||0)+1} завершена</p>
- <h2 id="finale-title">${episode.title}</h2><p class="city-entry">${cityCaseNotes[episode.title]||''}</p>
- ${choice?`<p class="city-decision"><small>Твой последний выбор</small>${choice[0]}</p>`:''}
- <table><caption>Характер героини</caption><thead><tr><td></td><th scope="col">Всего</th><th scope="col">За серию</th></tr></thead><tbody>${rows}</tbody></table>
- <div class="city-actions">${actions}</div></section></article>`;
+function showSummerFinale(){
+ const run=state.runs[active], episode=currentSummerEpisode(), index=run.episode || 0;
+ const last=episode.end-1, city=active===0;
+ const paidAction=(target,advance)=>()=>payForReading(active,target,()=>{finale.close();advance()});
+ ReaderViews.finale(finale, {
+  city, story:stories[active].title, title:episode.title, number:index+1,
+  note:cityCaseNotes[episode.title] || '',
+  decision:city ? stories[0].scenes[last][2][run.decisions?.[last]]?.[0] : undefined,
+  totals:run, baseline:run.episodeBaseline || {},
+  next:index < activeEpisodes().length-1 ? paidAction(index+1,nextSummerEpisode) : undefined,
+  replay:paidAction(index,replaySummerEpisode), home:()=>{finale.close();closeReader()}
+ });
+ finale.classList.toggle('city-finale',city);
+ finale.showModal();
 }
-function showSummerFinale(){const r=state.runs[active],ep=currentSummerEpisode(),baseline=r.episodeBaseline||{};const actions=`${(r.episode||0)<activeEpisodes().length-1?'<button id="episode-next">Следующая серия</button>':''}<button id="episode-replay">Пройти серию заново</button><button id="episode-home">На главный экран</button>`;finale.innerHTML=active===0?cityFinale(r,ep,baseline,actions):`<div class="finale-postcard"><div class="finale-view"><div class="finale-caption"><p>${stories[active].title}</p><span>${active===1?'Лето, которое останется с тобой':'Уиткомб'}</span></div></div><section class="finale-letter"><div class="finale-lemon" aria-hidden="true"></div><p class="finale-kicker">Серия ${(r.episode||0)+1} завершена</p><h2 id="finale-title">${ep.title}</h2><div class="finale-stats" aria-label="Характер героини">${[['trust','Мягкость'],['truth','Честность'],['boundary','Опора на себя']].map(([key,label])=>`<div class="finale-stat"><img class="stat-icon" src="assets/ornaments/stat-${key}.svg" alt=""><span class="stat-label">${label}</span><span class="stat-value" aria-label="Всего ${r[key]||0}">${r[key]||0}</span><span class="stat-gain" aria-label="За серию плюс ${(r[key]||0)-(baseline[key]||0)}">(+${(r[key]||0)-(baseline[key]||0)})</span></div>`).join('')}</div><div class="finale-actions">${actions}</div><div class="finale-flourish" aria-hidden="true"></div></section></div>`;finale.classList.toggle('city-finale',active===0);finale.showModal();const next=document.querySelector('#episode-next');if(next){
- next.insertAdjacentHTML('beforeend',' · 1 '+currencyIcon('bookmark'));
- next.onclick=()=>payForReading(active,(r.episode||0)+1,()=>{finale.close();nextSummerEpisode()});
-}
-const replay=document.querySelector('#episode-replay');
-replay.insertAdjacentHTML('beforeend',' · 1 '+currencyIcon('bookmark'));
-replay.onclick=()=>payForReading(active,r.episode||0,()=>{finale.close();replaySummerEpisode()});
-document.querySelector('#episode-home').onclick=()=>{finale.close();closeReader()};}
 const standardAdvance=advanceReading;
 advanceReading=function(){if(active!==2&&reader.open&&!readingMenu.open&&state.runs[active].step>=readingEnd()){if(!finale.open)showSummerFinale();return}standardAdvance()};
 render();

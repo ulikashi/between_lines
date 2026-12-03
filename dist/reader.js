@@ -48,7 +48,7 @@ for(const [id,run] of Object.entries(state.runs)){
 }
 const reader=document.querySelector('#reader');
 reader.classList.add('visual-reader');
-reader.innerHTML=`<button id="vn-menu-toggle" aria-label="Меню истории" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><div class="vn-stage" tabindex="0" aria-label="История. Нажмите для следующей реплики"><div class="vn-background" aria-hidden="true"></div><div class="vn-vignette" aria-hidden="true"></div><div id="vn-character" role="img" hidden></div><section class="vn-dialogue" aria-label="Текст истории"><div class="vn-speaker" hidden><span id="vn-name"></span></div><div class="vn-dialogue-content"><div id="vn-live" aria-live="polite" aria-atomic="true"><p id="story-text"></p></div><div id="choices"></div></div></section></div>`;
+ReaderViews.readerStage(reader);
 // A cue names the exact reading card, including cards introduced by a choice.
 const summerProps = [
  ['portrait', 'Плёночный отпечаток Луки со смеющейся женщиной', ['контактные отпечатки', 'берёшь снимок только после']],
@@ -96,16 +96,7 @@ function showRelationshipNotice(person,delta){
 }
 reader.addEventListener('close',clearRelationshipNotice);
 const readingMenu=document.createElement('dialog');readingMenu.id='reading-menu';readingMenu.setAttribute('aria-label','Меню истории');
-readingMenu.innerHTML = `
- <header class="reading-cover"><span id="menu-story"></span><h2 id="menu-episode"></h2></header>
- <div class="reading-controls">
-  <h3>Настройки чтения</h3>
-  <label class="reading-option"><span>Звуки истории</span><input type="range" id="reading-sound" min="0" max="100" aria-label="Звуки истории"></label>
-  <label class="reading-option"><span>Музыка</span><input type="range" id="reading-music" min="0" max="100" aria-label="Музыка"></label>
-  <label class="reading-option">Крупный шрифт <input type="checkbox" id="reading-large" role="switch"></label>
-  <button id="vn-resume" autofocus>Продолжить чтение</button>
-  <div class="reading-links"><button id="vn-home">На главный экран</button><button id="vn-reset">Начать заново</button></div>
- </div>`;
+ReaderViews.readingMenu(readingMenu);
 document.body.append(readingMenu);
 const preferences = state.readingPreferences ||= {sound:true, large:false};
 const soundtrack = createReadingAudio(syncReadingSound);
@@ -209,8 +200,8 @@ function renderReadingScene(){
  showStoryProp(active === 1 && !finished ? frame.text : '');
  $('#story-text').textContent=personalizedText(frame.text);$('#vn-live').scrollTop=0;
  const last=run.beat===frames.length-1;
- $('#choices').replaceChildren();
- if(!finished&&last&&!run.pendingChoice)story.scenes[sceneIndex][2].forEach((choice,i)=>{const button=document.createElement('button');button.dataset.choice=i;button.textContent=personalizedText(choice[0]);$('#choices').append(button)});
+ ReaderViews.choices($('#choices'), !finished && last && !run.pendingChoice
+   ? story.scenes[sceneIndex][2].map(choice => personalizedText(choice[0])) : []);
  run.readerVersion=3;if(active===1)run.summerEdition=2;save();
  if(reader.open&&!readingMenu.open&&!reader.contains(document.activeElement))$('.vn-stage').focus({preventScroll:true});
 }

@@ -21,6 +21,7 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - run: npm ci
       - name: Build versioned browser assets
         run: python3 scripts/build.py
       - name: Configure Pages
