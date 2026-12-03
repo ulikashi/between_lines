@@ -33,70 +33,27 @@ $('[data-home]').onclick = openHome;
 $('.logo').onclick = event => { event.preventDefault(); openHome(); };
 $('#profile').onclick = () => showReaderProfile();
 
-// A second, optically warped view of the tab artwork is clipped by the moving lens.
-function installTabLens(bar, tabs) {
- const lens = document.createElement('div');
- lens.className = 'tab-lens';
- lens.setAttribute('aria-hidden', 'true');
- const strip = document.createElement('div');
- strip.className = 'lens-strip';
- for (const tab of tabs) {
-   const face = document.createElement('span');
-   face.className = 'lens-label';
-   face.append(tab.querySelector('svg').cloneNode(true));
-   face.append(Array.from(tab.childNodes).filter(node => node.nodeType === Node.TEXT_NODE)
-     .map(node => node.textContent).join('').trim());
-   strip.append(face);
-   const original = document.createElement('span');
-   original.className = 'tab-label';
-   original.append(...tab.childNodes);
-   tab.append(original);
-   tab.style.setProperty('--tab-index', String(tabs.indexOf(tab)));
- }
- const optics = document.createElement('div');
- optics.className = 'lens-optics';
- optics.append(strip);
- lens.append(optics);
- bar.append(lens);
- // Normals of a rounded capsule bend the image most strongly at the rim.
- const map = document.createElement('canvas');
- const context = map.getContext('2d');
- function updateMap() {
-   const w = map.width = Math.max(1, lens.clientWidth);
-   const h = map.height = Math.max(1, lens.clientHeight);
-   const pixels = context.createImageData(w, h);
-   const radius = h / 2;
-   for (let y = 0; y < h; y++) {
-     for (let x = 0; x < w; x++) {
-       const dx = x - Math.max(radius, Math.min(w - radius, x));
-       const dy = y - radius;
-       const distance = Math.hypot(dx, dy);
-       const bend = Math.pow(Math.min(1, distance / radius), 2) / Math.max(1, distance);
-       const i = (y * w + x) * 4;
-       pixels.data[i] = 128 - 115 * dx * bend;
-       pixels.data[i + 1] = 128 - 115 * dy * bend;
-       pixels.data[i + 3] = 255;
-     }
-   }
-   context.putImageData(pixels, 0, 0);
-   image.setAttribute('href', map.toDataURL());
- }
- const ns = 'http://www.w3.org/2000/svg';
- const defs = document.createElementNS(ns, 'svg');
- defs.setAttribute('width','0');
- defs.setAttribute('height','0');
- defs.style.position = 'absolute';
- defs.innerHTML = '<filter id="tab-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage preserveAspectRatio="none" result="normals"/><feDisplacementMap in="SourceGraphic" in2="normals" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>';
- const image = defs.querySelector('feImage');
- lens.append(defs);
- updateMap();
- new ResizeObserver(updateMap).observe(lens);
- return lens;
-}
 // Capture on the pressed tab so a stationary touch keeps its native click.
 function enableTabScrubbing(bar) {
  const tabs = Array.from(bar.querySelectorAll('.nav'));
- const lens = installTabLens(bar, tabs);
+ const lens = document.createElement('div');
+ lens.className = 'tab-lens';
+ lens.setAttribute('aria-hidden', 'true');
+ bar.append(lens);
+ let motionTimer;
+ function showDragMotion() {
+   lens.classList.add('in-motion');
+   clearTimeout(motionTimer);
+   motionTimer = setTimeout(() => lens.classList.remove('in-motion'), 80);
+ }
+ lens.addEventListener('transitionrun', event => {
+   if (event.propertyName === 'transform') lens.classList.add('settling');
+ });
+ for (const type of ['transitionend','transitioncancel']) {
+   lens.addEventListener(type, event => {
+     if (event.propertyName === 'transform') lens.classList.remove('settling');
+   });
+ }
  let gesture = null;
  let suppressClick = false;
  function dragPosition(x) {
@@ -105,7 +62,9 @@ function enableTabScrubbing(bar) {
  }
  function reset() {
    gesture = null;
-   bar.classList.remove('scrubbing','holding');
+   clearTimeout(motionTimer);
+   lens.classList.remove('in-motion');
+   bar.classList.remove('scrubbing');
    bar.style.removeProperty('--scrub-offset');
  }
  bar.addEventListener('pointerdown', event => {
@@ -118,7 +77,6 @@ function enableTabScrubbing(bar) {
    const start = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41 / width;
    gesture = {id:event.pointerId, x:event.clientX, width, start, dragging:false};
    tab.setPointerCapture(event.pointerId);
-   bar.classList.add('holding');
  });
  bar.addEventListener('pointermove', event => {
    if (event.pointerId !== gesture?.id) return;
@@ -127,7 +85,11 @@ function enableTabScrubbing(bar) {
      gesture.dragging = true;
      bar.classList.add('scrubbing');
    }
-   bar.style.setProperty('--scrub-offset', String(dragPosition(event.clientX)));
+   const offset = dragPosition(event.clientX) * 100 + '%';
+   if (offset !== bar.style.getPropertyValue('--scrub-offset')) {
+     bar.style.setProperty('--scrub-offset', offset);
+     showDragMotion();
+   }
  });
  bar.addEventListener('pointerup', event => {
    if (event.pointerId !== gesture?.id) return;

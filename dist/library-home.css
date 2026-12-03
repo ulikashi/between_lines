@@ -123,40 +123,34 @@ body nav.library-tabs, .telegram-fullscreen body nav.library-tabs {
 }
 .library-tabs button.nav { touch-action:none; -webkit-tap-highlight-color:transparent; }
 .library-tabs button.nav:active { scale:1; }
-@property --lens-position { syntax:'<number>'; inherits:true; initial-value:0; }
-body nav.library-tabs { --lens-position:0; transition:--lens-position 340ms cubic-bezier(.2,.8,.25,1); }
-body nav.library-tabs:has(> :nth-child(2).active) { --lens-position:1; }
-body nav.library-tabs:has(> :nth-child(3).active) { --lens-position:2; }
-body nav.library-tabs:has(> :nth-child(4).active) { --lens-position:3; }
-body nav.library-tabs.scrubbing { transition:none; }
+body nav.library-tabs {
+  background:linear-gradient(150deg,#543137ce,#351a20da);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:inset 0 1px 1px #ffe4af45,0 4px 12px #200c1340;
+  --tab-offset:0%;
+}
+.library-tabs:has(> .nav:nth-child(2).active) { --tab-offset:100%; }
+.library-tabs:has(> .nav:nth-child(3).active) { --tab-offset:200%; }
+.library-tabs:has(> .nav:nth-child(4).active) { --tab-offset:300%; }
+.library-tabs button.nav { color:#fff1dc; text-shadow:none; filter:none; }
+.library-tabs button.nav.active { color:#ffe0a2; text-shadow:none; }
+.library-tabs button.nav.active svg { filter:none; }
 .tab-lens {
-  --offset:var(--scrub-offset,var(--lens-position));
   position:absolute; inset:7px auto 7px 7px; width:calc((100% - 14px)/4);
-  transform:translateX(calc(var(--offset)*100%));
-  border-radius:999px; overflow:hidden; pointer-events:none;
-  background:linear-gradient(155deg,#fff1bc66,#d0974829 37%,#4a271c55 70%,#e1ac5866);
-  box-shadow:inset 1px 1.5px 1px #fff3cdd9,inset -1px -2px 3px #ffd681a8,0 3px 6px #16090775;
-  -webkit-backdrop-filter:blur(4px) saturate(150%); backdrop-filter:blur(4px) saturate(150%);
+  transform:translateX(var(--scrub-offset,var(--tab-offset)));
+  border-radius:999px; pointer-events:none; z-index:1;
+  background:linear-gradient(165deg,#ffe4a91c,#e9ad550b 58%,#f7cf8524);
+  box-shadow:inset 0 1px 1px #ffe8bc94,inset 0 -1px 1px #dca35f80,0 1px 3px #210e2040;
 }
-.tab-lens::after { content:''; position:absolute; inset:0; border-radius:inherit;
-  background:radial-gradient(ellipse at 32% -6%,#fff5ceaa,transparent 36%),radial-gradient(ellipse at 68% 107%,#ffd67799,transparent 35%); }
-.lens-optics { position:absolute; inset:0; overflow:hidden; filter:url(#tab-refraction); background:transparent; }
-.lens-strip { display:grid; grid-template-columns:repeat(4,1fr); height:100%; width:400%;
-  transform:scale(1.13) translateX(calc(var(--offset)*-25%)); transform-origin:12.5% 50%;
-   }
-.library-tabs button.nav { display:block; padding:0; }
-.tab-label { --cut:calc((var(--scrub-offset,var(--lens-position)) - var(--tab-index))*100%); -webkit-mask-image:linear-gradient(to right,black var(--cut),transparent var(--cut),transparent calc(var(--cut) + 100%),black calc(var(--cut) + 100%)); mask-image:linear-gradient(to right,black var(--cut),transparent var(--cut),transparent calc(var(--cut) + 100%),black calc(var(--cut) + 100%)); }
-.tab-label,.lens-label { display:grid; place-content:center; justify-items:center; gap:3px; font:500 11px/1.2 Manrope,sans-serif; color:inherit; }
-.lens-label { color:#fff0c7; }
-.lens-label svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linejoin:round; stroke-linecap:round; }
-.tab-lens { outline:1px solid #edc786a6; }
 @media (prefers-reduced-motion:no-preference) {
-  .tab-lens { transition:scale 160ms ease-out; }
-  .holding .tab-lens { scale:1 1.09; }
-  .lens-optics { transition:scale 160ms ease-out; }
-  .holding .lens-optics { scale:1.05; }
+  .tab-lens { transition:transform 300ms cubic-bezier(.22,.75,.22,1); }
+  .scrubbing .tab-lens { transition:none; }
+  .tab-lens:is(.in-motion,.settling) {
+    -webkit-backdrop-filter:blur(1.15px) saturate(115%);
+    backdrop-filter:blur(1.15px) saturate(115%);
+    box-shadow:inset 1px 1px 2px #fff0bcaa,inset -1px -2px 2px #d9a04b99,0 2px 5px #1c0c124d;
+  }
 }
-@media (prefers-reduced-motion:reduce) { body nav.library-tabs { transition:none; } }
 #app :is(.feature-action,.filters .chip,.bookmark,.story-details,.primary,.preview-close,.name-start,.name-close,#wear-look,#close-wardrobe,.fitting-mirror button,.profile-story,#choices button,#reading-menu button,#summer-finale button,#about) {
   background:var(--glass-face);
   border:1px solid #fff3e25c;
