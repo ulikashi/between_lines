@@ -168,3 +168,77 @@ body nav.library-tabs {
 #app .filters .chip.selected,#app .bookmark[aria-pressed=true] { background-color:#916b51; border-color:#ffe9be; }
 #app .feature-action { background-color:#714c3b; }
 #app #about { padding:6px 12px; }
+
+/* Luna-9 bridge instruments */
+body.moon-story {
+  --luna-panel: linear-gradient(125deg,#203438 0%,#13252a 44%,#101d23 100%);
+  --luna-key: linear-gradient(165deg,#314a49,#203536);
+  --luna-rim: #978568;
+  --luna-light: #a9e3ca;
+  --luna-ink: #edf3ed;
+}
+.moon-story #reader .vn-dialogue,
+.moon-story #name-dialog,
+.moon-story #reading-menu,
+.moon-story:has(#reader[open]) #fitting-room {
+  color: var(--luna-ink);
+  background: var(--luna-panel) !important;
+  border: 1px solid var(--luna-rim) !important;
+  border-radius: 4px 12px 4px 12px !important;
+  box-shadow: inset 0 0 0 3px #101c20,inset 0 0 0 4px #75918b55,0 8px 26px #050c12a6;
+}
+.moon-story #reader .vn-dialogue::before {
+  content: '';
+  display: block;
+  height: 4px;
+  margin-bottom: 12px;
+  background: radial-gradient(circle at 2px 2px,#ffc88c 1.5px,transparent 2px) left/8px 4px repeat-x,
+              linear-gradient(90deg,#7fb5a4,transparent);
+  background-size: 8px 4px,100% 1px;
+  background-repeat: space,no-repeat;
+  width: 23px;
+}
+.moon-story #reader #story-text {color: var(--luna-ink);text-shadow:none}
+.moon-story #reader #vn-name {
+  color: var(--luna-light);
+  font: 600 .95em/1.4 system-ui,sans-serif;
+  letter-spacing: .045em;
+  border-left: 3px solid #82c8b0;
+  padding-left: 9px;
+}
+.moon-story #reader #choices button,
+.moon-story #reader :is(#vn-wardrobe,#vn-menu-toggle),
+.moon-story #name-dialog .name-start,
+.moon-story #reading-menu #vn-resume,
+.moon-story:has(#reader[open]) #fitting-room button {
+  background: var(--luna-key);
+  color: var(--luna-ink) !important;
+  border: 1px solid #78958b;
+  border-radius: 4px;
+  box-shadow: inset 0 1px #badac229,0 2px 5px #090f1466;
+}
+.moon-story #reader #choices button {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  min-height:44px;
+}
+.moon-story #reader #choices button::before {
+  content:'';
+  flex:0 0 6px;
+  height:6px;
+  border:solid var(--luna-light);
+  border-width:1px 1px 0 0;
+  transform:rotate(45deg);
+}
+.moon-story #reader #choices button:is(:hover,:active) {background:#38554e;border-color:var(--luna-light)}
+.moon-story #reader :focus-visible {outline:2px solid #f8c58c;outline-offset:2px}
+.moon-story #reading-menu .reading-cover {
+  background:linear-gradient(0deg,#11252bee,#11252b70),url('../assets/backgrounds/moon-01-hd.jpg') center/cover;
+}
+.moon-story #reading-menu :is(.reading-option,.reading-links button,h3),
+.moon-story #name-dialog :is(h2,label,p,.name-close),
+.moon-story:has(#reader[open]) #fitting-room #look-terms {color:var(--luna-ink) !important}
+.moon-story #reading-menu .reading-option {border-color:#78958b66}
+.moon-story #name-dialog #hero-name {background:#101f24;border-color:#78958b;color:var(--luna-ink)}
