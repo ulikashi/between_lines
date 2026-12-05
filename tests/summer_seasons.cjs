@@ -80,3 +80,20 @@ for(const route of [0,1]){
 }
 `,ctx);
 console.log('PASS: lunar routes, transitions, saved choices and replay');
+
+vm.runInContext(fs.readFileSync('dist/extended-dialogue.js','utf8'),ctx);
+vm.runInContext(`
+for(let id=0;id<stories.length;id++){
+ for(const episode of episodesFor(id)){
+  const frames=readingFrames[id].slice(episode.start,episode.end).flat();
+  const length=frames.reduce((n,f)=>n+f.text.length,0);
+  const dialogue=frames.reduce((n,f)=>n+(f.speaker?f.text.length:0),0);
+  if(dialogue*2<=length)throw Error('Dialogue is the minority in '+episode.title);
+ }
+}
+for(const frames of readingFrames[2]){
+ if(new Set(frames.filter(f=>f.speaker).map(f=>f.speaker)).size<2)
+  throw Error('Orbital scene has no conversation');
+}
+`,ctx);
+console.log('PASS: dialogue across all episodes and named speakers in every orbital scene');

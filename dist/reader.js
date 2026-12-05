@@ -182,21 +182,17 @@ function renderReadingScene(){
  const c=visualAssets.characters.find(c=>c.id===(frame.figure||frame.speaker)),portrait=$('#vn-character');
  const request=++characterRequest;
  $('.vn-stage').classList.toggle('has-speaker',!!c);
- $('.vn-stage').classList.toggle('heroine-on-left',c?.id==='summer-heroine');
+ $('.vn-stage').classList.toggle('heroine-on-left',c?.id===protagonistIds[active]);
  if(!c){portraitKey='';portrait.classList.remove('is-visible');portrait.hidden=true;portrait.dataset.speaker='';}
- if(c){const costume=frame.costume||direction.costumes?.[c.id];const v=c.variants.find(v=>v.id===costume)||c.variants[0];const emotion=visualAssets.emotions.find(e=>e.id===frame.emotion)||visualAssets.emotions[0];
-  const room=personalWardrobes[active];
-  const personalLook=c.id===room?.heroine && room.outfits.find(([id])=>id===run.equippedLook);
-  const full=active===1 || Boolean(personalLook);
-  const file=full?figureFile(personalLook?personalLook[0]:summerFigure(c.id,run)):v.file;
-  const nextKey=full?file:c.id+':'+v.file+':'+emotion.cell;
-  const changed=portraitKey!==nextKey;if(changed)portrait.classList.remove('is-visible');
-  const img=new Image();img.onload=()=>{if(request!==characterRequest)return;if(full){
-    img.className='reading-figure';img.alt='';portrait.replaceChildren(img);
-    portrait.style.backgroundImage='none';portrait.style.aspectRatio='auto';
-   }else{
-    portrait.replaceChildren();atlas(portrait,file,emotion.cell);portrait.style.aspectRatio=`${v.width}/${v.height}`;
-   }portrait.setAttribute('aria-label',`${characterName(c)}: ${emotion.label}`);portrait.dataset.speaker=c.id;portrait.dataset.emotion=emotion.id;portrait.hidden=false;portraitKey=nextKey;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(request===characterRequest)portrait.classList.add('is-visible')}));};img.src=file;
+ if(c){
+  const emotion=visualAssets.emotions.find(e=>e.id===frame.emotion)||visualAssets.emotions[0];
+  const costume=frame.costume || direction.costumes?.[c.id];
+  const file=figureFile(readingLook(active,c.id,costume,run)),nextKey=file;
+  if(portraitKey!==nextKey)portrait.classList.remove('is-visible');
+  const img=new Image();img.onload=()=>{if(request!==characterRequest)return;
+   img.className='reading-figure';img.alt='';portrait.replaceChildren(img);
+   portrait.style.backgroundImage='none';portrait.style.aspectRatio='auto';
+   portrait.setAttribute('aria-label',`${characterName(c)}: ${emotion.label}`);portrait.dataset.speaker=c.id;portrait.dataset.emotion=emotion.id;portrait.hidden=false;portraitKey=nextKey;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(request===characterRequest)portrait.classList.add('is-visible')}));};img.src=file;
  }
  $('.vn-speaker').hidden=!c||!frame.speaker;$('#vn-name').textContent=c?characterName(c):'';
  showStoryProp(active === 1 && !finished ? frame.text : '');

@@ -55,6 +55,15 @@ const personalWardrobes={
  0:{heroine:'city-lera',title:'Перед выходом',outfits:[['citycoat','Дорожное пальто'],['citytweed','Зелёный твид'],['citywine','Бордовое платье']]},
  2:{heroine:'moon-lera',title:'Перед сменой',outfits:[['moonwork','Рабочий комбинезон'],['moonblue','Синяя форма'],['moonpearl','Жемчужный лётный костюм']]}
 };
+function readingLook(storyId,character,costume,run){
+ if(storyId===1)return summerFigure(character,run);
+ if(character==='moon-iva')return 'moonpearl';
+ if(character==='moon-lera' && costume==='eva')return 'moon-eva';
+ const room=personalWardrobes[storyId];
+ if(character!==room.heroine)return character;
+ const outfit=room.outfits.find(([id])=>id===run.equippedLook);
+ return (outfit || room.outfits[0])[0];
+}
 function ownedLooks(){
  if(active===1)return state.summerOwnedLooks;
  state.storyOwnedLooks??={};
