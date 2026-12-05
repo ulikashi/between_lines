@@ -140,7 +140,23 @@ body[data-story-theme="riviera"] #reader :is(#vn-wardrobe,#vn-menu-toggle) {
 }
 
 button, [role="button"] { -webkit-tap-highlight-color:transparent }
-button:focus, [role="button"]:focus, .vn-stage:focus-visible .vn-dialogue { outline:none !important }
+button:focus-visible, [role="button"]:focus-visible, .search input:focus-visible {
+  outline:2px solid #ffdfaa;outline-offset:2px
+}
+#library .card-open:focus-visible {outline-offset:-5px}
+.daily-summary {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading-week {text-align:left}
+.daily-summary h2 {font-size:clamp(28px,4vw,40px)}
+.daily-summary p {color:var(--blush);font-size:14px}
+.daily-summary .today-goal {flex:none;width:76px;height:76px;margin:0;text-align:center}
+.daily-summary .today-goal b {font-size:28px}
+.daily-summary .today-goal small {font-size:13px}
+.week-days {text-align:center}
+#library:has([data-empty-shelf]) .filter-row {display:none}
+#library .empty {padding:clamp(24px,5vw,56px) 12px;color:var(--blush)}
+.empty h3 {margin:0;color:var(--ivory);font:italic 500 clamp(26px,4vw,36px)/1.12 var(--display)}
+.empty p {max-width:42ch;margin:12px auto;font-size:15px;line-height:1.55}
+.empty button {min-height:44px;background:transparent;border:0;color:#ffdfaa;text-decoration:underline;text-underline-offset:4px}
 #look-name { min-height:2lh; display:grid; align-content:center }
 .fitting-details .purchase-note { font-size:13px }
 #look-terms { height:26px; display:flex; align-items:center; justify-content:center; gap:4px }

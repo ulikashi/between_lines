@@ -149,10 +149,10 @@ export function feature(container: Element, story: Story, run: Progress | undefi
       <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
         {next !== null ? <>Начать за 1 <Currency kind="bookmark"/></> : run ? 'Продолжить' : 'Об истории'}</button></div>
     </article>
-    <section className="reading-week"><h2>Сегодня прочитано</h2>
+    <section className="reading-week"><div className="daily-summary"><div><h2>Сегодня прочитано</h2>
+      <p>{today>=goal ? 'Цель на день достигнута' : 'Завершённые серии'}</p></div>
       <div className="today-goal"><GoalRing count={today} goal={goal}/><div><b>{today}</b><small>из {goal}</small></div></div>
-      <p>{today>=goal ? 'Цель на день достигнута' : 'Завершённые серии'}</p>
-      <GoalEditor goal={goal} save={setGoal}/>
+      </div><GoalEditor goal={goal} save={setGoal}/>
       <div className="week-heading">Последние 7 дней <b>Серий: {total}</b></div>
       <div className="week-days">{days.map((day,i)=><div key={i}><span><GoalRing count={day.count} goal={goal}/><b>{day.count}</b></span><small>{day.label}</small></div>)}</div>
     </section>
@@ -181,11 +181,16 @@ function Card({story, saved, image}: {story: Story, saved: boolean, image: strin
 }
 
 export function library(cards: Element, heading: Element, stories: Story[], state: LibraryState,
-  view: 'all'|'saved'|'mine', filter: string, query: string, image: Cover) {
+  view: 'all'|'saved'|'mine', filter: string, query: string, image: Cover, recover: () => void) {
   const list = stories.filter(s => (view === 'all' || (view === 'saved' ? state.saved.includes(s.id) : state.runs[s.id]))
     && (filter === 'Все' || s.tags.includes(filter)) && s.title.toLowerCase().includes(query))
+  const filtered = Boolean(query) || filter !== 'Все'
+  const emptyTitle = filtered ? 'Историй не найдено' : view === 'saved' ? 'Пока нет избранных историй' : 'Здесь будут начатые истории'
+  const hint = filtered ? 'Попробуй другое название или выбери все жанры.' : view === 'saved'
+    ? 'Нажми на сердечко на обложке, чтобы сохранить историю.' : 'Начни читать, и здесь появится твоя закладка.'
   paint(cards, list.length ? list.map(s => <Card key={s.id} story={s} saved={state.saved.includes(s.id)} image={image(s)} />)
-    : <p className="empty">Здесь пока тихо.<br/>Выбери историю в библиотеке или попробуй другой поиск.</p>)
+    : <div className="empty" data-empty-shelf={!filtered && view !== 'all' || undefined}><h3>{emptyTitle}</h3><p>{hint}</p>
+      <button onClick={recover}>{filtered ? 'Сбросить поиск и жанр' : 'Выбрать историю'}</button></div>)
   paint(heading, <>{view === 'mine' ? 'Мои истории' : view === 'saved' ? 'Избранное' : 'Коллекция историй'}
     <span>{String(list.length).padStart(2,'0')}</span></>)
 }

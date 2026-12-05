@@ -25,7 +25,7 @@ function save() {
 }
 function render() {
   renderFeature()
-  ReaderViews.library($('#cards'), $('#section-title'), stories, state, view, filter, query, imageUrl)
+  ReaderViews.library($('#cards'), $('#section-title'), stories, state, view, filter, query, imageUrl, recoverLibrary)
   save()
 }
 const readerDialog = $<HTMLDialogElement>('#reader')
@@ -101,6 +101,18 @@ document.querySelectorAll<HTMLElement>('[data-filter]').forEach(button => button
 })
 const searchInput = $<HTMLInputElement>('.search input')
 searchInput.oninput = () => { query = searchInput.value.toLowerCase().trim(); render() }
+function recoverLibrary() {
+  if (query || filter !== 'Все') {
+    searchInput.value = ''
+    query = ''
+    $('[data-filter="Все"]').click()
+    searchInput.focus()
+  } else {
+    const catalog = $('[data-view="all"]')
+    catalog.click()
+    catalog.focus()
+  }
+}
 function restart() {
   payForReading(active,0,sequence => {
     state.runs[active] = newRun(sequence)
