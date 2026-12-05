@@ -14,7 +14,19 @@ ReaderViews.nameForm(naming);
 document.body.append(naming);let pendingStory=null;
 const startReading=play;
 function originalPlay(id){
- if(state.runs[id])startReading(id);
+ const run=state.runs[id];
+ if(run){
+  const next=nextUnreadEpisode(id);
+  if(next!==null){
+   payForReading(id,next,()=>{
+    beginNextEpisode(id,next);
+    startReading(id);
+   });
+  }else{
+   startReading(id);
+   if(run.step>=readingEnd())showSummerFinale();
+  }
+ }
  else payForReading(id,0,sequence=>startReading(id,sequence));
 }
 play=function(id){

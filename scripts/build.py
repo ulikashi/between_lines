@@ -27,6 +27,7 @@ version=hashlib.sha256(index.encode()).hexdigest()[:16]
 files=['./','./index.html','./'+script,'./'+style,'./assets/city.png','./assets/moon.png','./assets/summer.png','./assets/salon.png','./assets/audio/riviera.wav','./assets/audio/mercato.wav','./assets/audio/shore.wav']
 files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/story-props').glob('*.webp')))
 files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/full-length').glob('*.webp')))
+files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/fitting').glob('*.webp')))
 files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/traits').glob('*.svg')))
 files.extend('./assets/ornaments/'+name+'.svg' for name in ['bookmark','pearl'])
 files.append('./assets/fonts/great-vibes.ttf')

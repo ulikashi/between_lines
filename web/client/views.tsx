@@ -137,7 +137,7 @@ function GoalEditor({goal,save}:{goal:number,save:(value:number)=>void}) {
   <button>Сохранить</button><button type="button" onClick={()=>edit(false)}>Отмена</button></form>
 }
 
-export function feature(container: Element, story: Story, run: Progress | undefined, image: string,
+export function feature(container: Element, story: Story, run: Progress | undefined, next: number | null, image: string,
   days: {label:string,count:number}[], goal:number, setGoal:(goal:number)=>void,
   openLibrary:()=>void, openBalance:()=>void, openShop:()=>void) {
   const today=days[6].count
@@ -145,9 +145,9 @@ export function feature(container: Element, story: Story, run: Progress | undefi
   paint(container, <>
     <article className="reading-slip" style={{backgroundImage:`linear-gradient(0deg,#170f17 0%,#20151ba6 42%,transparent 87%),url(${image})`}}>
       <div><p className="folio">{run ? 'Твоя закладка' : 'Первая история'}</p>
-      <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((run.episode ?? 0)+1) : story.place}</p>
+      <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((next ?? run.episode ?? 0)+1) : story.place}</p>
       <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
-        {run ? 'Продолжить' : 'Об истории'}</button></div>
+        {next !== null ? <>Начать за 1 <Currency kind="bookmark"/></> : run ? 'Продолжить' : 'Об истории'}</button></div>
     </article>
     <section className="reading-week"><h2>Сегодня прочитано</h2>
       <div className="today-goal"><GoalRing count={today} goal={goal}/><div><b>{today}</b><small>из {goal}</small></div></div>
@@ -221,13 +221,14 @@ interface Look {
   owned: boolean
 }
 export function fitting(dialog: HTMLDialogElement, look: Look, turn: (delta: number) => void, wear: () => void) {
-  paint(dialog, <section><button type="button" id="close-wardrobe" aria-label="Закрыть гардероб" hidden={!look.browsing} onClick={() => dialog.close()}>×</button>
+  paint(dialog, <section data-browsing={look.browsing}><button type="button" id="close-wardrobe" aria-label="Закрыть гардероб" hidden={!look.browsing} onClick={() => dialog.close()}>×</button>
     <h2 id="fitting-title">{look.title}</h2><div className="fitting-mirror">
       <button type="button" data-turn="-1" aria-label="Предыдущий наряд" disabled={look.single} onClick={() => turn(-1)}>‹</button>
       <img id="fitting-figure" draggable={false} src={look.image} alt={look.name+' в полный рост'}/>
       <button type="button" data-turn="1" aria-label="Следующий наряд" disabled={look.single} onClick={() => turn(1)}>›</button>
     </div><div className="fitting-details" aria-live="polite"><h3 id="look-name">{look.name}</h3>
-      <p id="look-terms">{look.browsing || !look.price ? 'Бесплатно' : look.owned ? 'Открыто' : <>{look.price}<Currency kind="pearl"/></>}</p></div>
+      {!look.browsing && <p id="look-terms">{!look.price ? 'Бесплатно' : look.owned ? 'Открыто' : <>{look.price}<Currency kind="pearl"/></>}</p>}
+      {!look.browsing && <p className="purchase-note" style={{visibility: look.price && !look.owned ? "visible" : "hidden"}}>После покупки наряд навсегда останется в гардеробе.</p>}</div>
     <button id="wear-look" onClick={wear}>Надеть</button></section>)
 }
 
@@ -240,7 +241,7 @@ function Portrait({name, url}: {name: string, url?: string}) {
       src={url} onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}/>}
   </span>
 }
-export function profile(container: Element, user: TelegramUser | undefined, state: LibraryState, story: Story, open: () => void) {
+export function profile(container: Element, user: TelegramUser | undefined, state: LibraryState, story: Story, next: number | null, open: () => void) {
   const name = user?.first_name || 'Мой профиль'
   const run = state.runs[story.id]
   paint(container, <><div className="folio">Читательский профиль</div>
@@ -249,7 +250,7 @@ export function profile(container: Element, user: TelegramUser | undefined, stat
       <div><strong>{state.saved.length}</strong>В избранном</div></div>
     <div className="account-line"><b>Подписка Premium</b><span>Не подключена</span></div>
     <div className="account-line"><b>{run ? 'Твоя закладка' : 'Первая история'}</b>
-      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((run.episode ?? 0)+1)} <Arrow/></button></div></>)
+      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((next ?? run.episode ?? 0)+1)} <Arrow/></button></div></>)
 }
 
 interface Pack {marks?: number, pearls?: number, stars: number}

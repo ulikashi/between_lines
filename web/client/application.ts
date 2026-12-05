@@ -118,7 +118,7 @@ function info(html: string) {
   box.innerHTML = html
   $<HTMLDialogElement>('#info').showModal()
 }
-$('#about').onclick=()=>info('<div class="eyebrow">МЕЖДУ СТРОК</div><h2>Твоя версия важна.</h2><p>Первые серии трёх оригинальных интерактивных историй о близости, честности и личных границах. Все персонажи — взрослые.</p><p>Выборы формируют характер героини и отношения. Новая серия стоит 1 '+currencyIcon('bookmark')+'. Повторное прохождение тоже стоит 1 '+currencyIcon('bookmark')+'. Продолжить с сохранённого места можно бесплатно.</p>');$('#info .close').onclick=()=>$<HTMLDialogElement>('#info').close();render();
+$('#about').onclick=()=>info('<div class="eyebrow">МЕЖДУ СТРОК</div><h2>Твоя версия важна.</h2><p>Первые серии трёх оригинальных интерактивных историй о близости, честности и личных границах. Все персонажи — взрослые.</p><p>Выборы формируют характер героини и отношения. Новая серия стоит 1 '+currencyIcon('bookmark')+'. Повторное прохождение тоже стоит 1 '+currencyIcon('bookmark')+'. Продолжить с сохранённого места можно бесплатно.</p>');$('#info .close').onclick=()=>$<HTMLDialogElement>('#info').close();
 
 let scrollSaveTimer: number;$('#reader').addEventListener('scroll',()=>{clearTimeout(scrollSaveTimer);scrollSaveTimer=window.setTimeout(()=>{if(readerDialog.open&&state.runs[active]){state.runs[active].scroll=$('#reader').scrollTop;save()}},200)});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

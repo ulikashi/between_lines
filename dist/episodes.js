@@ -575,4 +575,3 @@ const episodeScenes = [
   ]
 ];
 stories.forEach((story,i)=>{story.scenes=episodeScenes[i];story.episodeTitle=["Та, что приехала","Своим именем","Нулевой отсчёт"][i];});
-render();

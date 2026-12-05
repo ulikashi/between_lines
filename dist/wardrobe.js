@@ -88,7 +88,7 @@ function displayFitting(){
  const entry=fittingEntry();
  const [id,name]=entry.outfits[fittingIndex];
  ReaderViews.fitting(fittingRoom, {
-  title:entry.title, name, image:figureFile(id), browsing:browsingWardrobe,
+  title:entry.title, name, image:`assets/fitting/${id}.webp`, browsing:browsingWardrobe,
   single:entry.outfits.length===1, price:economyRules.prices[id] || 0,
   owned:Boolean(balance?.owned.includes(id))
  }, turnLook, wearLook);

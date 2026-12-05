@@ -232,7 +232,7 @@ body.moon-story {
   border-width:1px 1px 0 0;
   transform:rotate(45deg);
 }
-.moon-story #reader #choices button:is(:hover,:active) {background:#38554e;border-color:var(--luna-light)}
+.moon-story #reader #choices button:active {background:#38554e;border-color:var(--luna-light)}
 .moon-story #reader :focus-visible {outline:2px solid #f8c58c;outline-offset:2px}
 .moon-story #reading-menu .reading-cover {
   background:linear-gradient(0deg,#11252bee,#11252b70),url('../assets/backgrounds/moon-01-hd.jpg') center/cover;

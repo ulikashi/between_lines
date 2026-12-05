@@ -5,7 +5,8 @@
 .summer-story .vn-dialogue:after{content:'';position:absolute;right:7px;top:25px;width:90px;height:63px;background:url('../assets/ornaments/limoni.svg') center/contain no-repeat;opacity:.27;z-index:-1;pointer-events:none}
 .summer-story #story-text{font:500 23px/1.45 'Cormorant Garamond',Georgia,serif;color:#203f54;text-shadow:0 1px #fff2c755}
 .summer-story #vn-name{font:600 23px/1.15 'Cormorant Garamond',Georgia,serif;color:#244f80}
-.summer-story #choices{gap:9px;margin-top:18px}.summer-story #choices button{border:1px solid #315c8c99;border-left:4px solid #315c8c;border-radius:var(--ui-radius);background:#fff0be88;color:#193d62;font-size:14px;line-height:1.45;padding:11px 13px;box-shadow:0 2px 0 #b3913522;transition:background .2s,transform .2s}.summer-story #choices button:hover{background:#f8d872;transform:translateX(2px)}.summer-story #choices button:focus-visible{outline:2px solid #193d62;outline-offset:3px}
+.summer-story #choices{gap:9px;margin-top:18px}.summer-story #choices button{border:1px solid #315c8c99;border-left:4px solid #315c8c;border-radius:var(--ui-radius);background:#fff0be88;color:#193d62;font-size:14px;line-height:1.45;padding:11px 13px;box-shadow:0 2px 0 #b3913522;transition:background .2s,transform .2s}
+.summer-story #choices button:focus-visible{outline:2px solid #193d62;outline-offset:3px}
 .summer-story #vn-menu-toggle,.summer-story #vn-wardrobe{background:#173e70d9;border:1px solid #e5c25f;color:#ffe49a;box-shadow:0 0 0 3px #173e7044}
 .summer-menu{background:#f5df9c url('../assets/ornaments/maiolica-border.svg') top/240px 40px repeat-x!important;border:2px solid #264f7d!important;border-radius:var(--ui-radius)!important;color:#193f60!important;padding-top:52px!important}.summer-menu button,.summer-menu p,.summer-menu h2,.summer-menu label{color:#244f80!important}.summer-menu .name-start{background:#244f80!important;color:#ffe6a1!important}.summer-menu input{border-color:#315c8c!important;color:#244f80!important}
 /* The ending is a full scenic postcard, not a white modal. */
@@ -17,7 +18,8 @@
 .finale-lemon{position:absolute;top:-9px;right:-20px;width:230px;height:159px;background:url('../assets/ornaments/limoni.svg') center/contain no-repeat;z-index:-1;transform:rotate(-10deg);transform-origin:top right;animation:lemon-breeze 9s ease-in-out infinite alternate}
 .finale-kicker{font:12px/1.6 Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin:30px 0 20px}.finale-letter h2{font:500 clamp(54px,5vw,82px)/.86 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;margin:0 0 22px;color:#173e70}.finale-letter h2 em{font-weight:500}.finale-note{font:17px/1.6 'Cormorant Garamond',Georgia,serif;margin:0 0 24px;color:#304d50}
 #summer-finale table{width:100%;border-collapse:collapse;margin:0 0 22px;font:14px/1.5 Manrope,sans-serif;color:#193f60}#summer-finale th,#summer-finale td{padding:12px 4px;border-bottom:1px solid #315c8c33}#summer-finale thead th{font-size:12px;font-weight:500;color:#385562}#summer-finale th:first-child{text-align:left;font-weight:500}#summer-finale td{font:600 24px/1.2 'Cormorant Garamond',Georgia,serif}#summer-finale th:nth-child(n+2){white-space:nowrap}
-.finale-actions{display:grid;gap:10px}#summer-finale button{width:100%;min-height:48px;padding:12px 10px;border:1px solid #163e70;background:#173e70;color:#ffe49b;font:14px/1.5 Manrope,sans-serif;border-radius:var(--ui-radius);cursor:pointer;transition:background .2s,transform .2s;box-shadow:inset 0 0 0 3px #173e70,inset 0 0 0 4px #d9b85977}#summer-finale button:last-child{background:transparent;color:#173e70;box-shadow:none;border-color:#315c8c66}#summer-finale button:hover{background:#285b89;color:#fff0bc;transform:translateY(-1px)}#summer-finale button:focus-visible{outline:3px solid #a56b28;outline-offset:3px}.finale-flourish{height:27px;margin:24px 0 0;background:url('../assets/ornaments/maiolica-border.svg') center/162px 27px repeat-x}
+.finale-actions{display:grid;gap:10px}#summer-finale button{width:100%;min-height:48px;padding:12px 10px;border:1px solid #163e70;background:#173e70;color:#ffe49b;font:14px/1.5 Manrope,sans-serif;border-radius:var(--ui-radius);cursor:pointer;transition:background .2s,transform .2s;box-shadow:inset 0 0 0 3px #173e70,inset 0 0 0 4px #d9b85977}#summer-finale button:last-child{background:transparent;color:#173e70;box-shadow:none;border-color:#315c8c66}
+#summer-finale button:focus-visible{outline:3px solid #a56b28;outline-offset:3px}.finale-flourish{height:27px;margin:24px 0 0;background:url('../assets/ornaments/maiolica-border.svg') center/162px 27px repeat-x}
 @keyframes lemon-breeze{to{transform:rotate(-6deg)}}
 @media(max-width:700px) and (min-height:551px){.summer-story .vn-background{height:100%;min-width:100%;top:50%;background-position:68% center!important}.summer-story .vn-stage{background-color:#243c35}.summer-story .vn-vignette{background:linear-gradient(transparent 40%,#243c3500 60%,#243c3533 100%)}.summer-story .vn-dialogue,.summer-story.has-speaker .vn-dialogue{padding:39px 20px 19px;max-height:46dvh}.summer-story #story-text{font:17px/1.5 Georgia,serif}.summer-story #vn-character{mask-image:linear-gradient(#000 82%,transparent)}.summer-story #vn-name{font-size:22px}.summer-story #choices{margin-top:13px}.summer-story #choices button{font-size:13px;padding:10px 11px}.summer-story .vn-dialogue:before{height:23px;background-size:138px 23px}}
 @media(max-width:800px){.finale-postcard{display:block;padding:12px;min-height:100dvh}.finale-view{min-height:205px;height:28dvh;max-height:330px;background-position:55% 52%}.finale-caption{bottom:22px;left:24px}.finale-caption p{font-size:42px;margin:0 0 7px}.finale-caption span{font-size:12px}.finale-letter{padding:29px 25px 24px;min-height:0}.finale-lemon{width:149px;height:104px;right:-12px;top:-4px;opacity:.9}.finale-kicker{font-size:10px;margin:8px 0 17px;letter-spacing:.12em}.finale-letter h2{font-size:52px;margin:0 0 14px}.finale-letter h2 br{display:none}.finale-letter h2 em:before{content:' '}.finale-note{font-size:16px;margin-bottom:14px}#summer-finale table{margin-bottom:16px;font-size:12px}#summer-finale th,#summer-finale td{padding:8px 3px}#summer-finale thead th{font-size:11px}#summer-finale td{font-size:21px}#summer-finale button{font-size:13px;min-height:44px;padding:10px}.finale-actions{gap:8px}.finale-flourish{margin-top:18px;height:20px;background-size:120px 20px}}
@@ -33,7 +35,8 @@
 .summer-story .vn-dialogue:before,.summer-story .vn-dialogue:after{display:none}
 .summer-story #story-text{font:400 19px/1.65 Georgia,serif;color:#34392e;text-shadow:none;letter-spacing:0}
 .summer-story #vn-name{font:600 14px/1.4 Manrope,sans-serif;color:#31506a;letter-spacing:.03em}
-.summer-story #choices button{border:1px solid #827d6155;border-left:1px solid #827d6155;background:#fff5df77;color:#34483b;box-shadow:none;border-radius:var(--ui-radius);font:14px/1.5 Manrope,sans-serif}.summer-story #choices button:hover{background:#fff5df;transform:none}
+.summer-story #choices button{border:1px solid #827d6155;border-left:1px solid #827d6155;background:#fff5df77;color:#34483b;box-shadow:none;border-radius:var(--ui-radius);font:14px/1.5 Manrope,sans-serif}
+
 #summer-finale{background:#e8d4ab url('../assets/ornaments/italian-painted.png') center/100% 100% no-repeat}
 .finale-postcard{display:flex;min-height:100dvh;align-items:center;justify-content:center;padding:60px 24px;background:none}
 .finale-view,.finale-lemon,.finale-flourish{display:none}
@@ -42,7 +45,8 @@
 .finale-letter h2{font:400 52px/1.15 Georgia,serif;letter-spacing:-.035em;color:#283f4e;margin:0 0 24px}.finale-letter h2 br{display:none}.finale-letter h2 em{font-style:normal;font-weight:400}.finale-letter h2 em:before{content:' '}
 .finale-note{font:400 16px/1.7 Georgia,serif;color:#4f5544;margin-bottom:28px}
 #summer-finale table{color:#3c493d;font-size:14px;margin-bottom:28px}#summer-finale td{font:400 20px/1.4 Georgia,serif}#summer-finale th,#summer-finale td{border-color:#6b70582e;padding:12px 4px}#summer-finale thead th{color:#5b6555}
-#summer-finale button{background:#344d43;color:#faf0d9;border:1px solid #344d43;box-shadow:none;border-radius:var(--ui-radius);font:14px/1.5 Manrope,sans-serif}#summer-finale button:last-child{color:#344d43;border-color:#63705c88;background:#f8efd955}#summer-finale button:hover{background:#496353;color:#fff3da;transform:none}
+#summer-finale button{background:#344d43;color:#faf0d9;border:1px solid #344d43;box-shadow:none;border-radius:var(--ui-radius);font:14px/1.5 Manrope,sans-serif}#summer-finale button:last-child{color:#344d43;border-color:#63705c88;background:#f8efd955}
+
 .summer-menu{background:#f4e5c9 url('../assets/ornaments/italian-painted.png') center/100% 100%!important;padding-top:34px!important;border:1px solid #a39473!important;border-radius:var(--ui-radius)!important}
 @media(max-width:700px){.summer-story .vn-dialogue,.summer-story.has-speaker .vn-dialogue{padding:22px 23px}.summer-story #story-text{font-size:17px;line-height:1.6}.finale-postcard{padding:100px 28px}.finale-letter{padding:28px 16px;background:#f8ecd0b3}.finale-letter h2{font-size:38px}.finale-kicker{font-size:10px}.finale-note{font-size:15px}#summer-finale table{font-size:12px}#summer-finale td{font-size:19px}}
 /* Dialogue furniture is independent of the finale illustration. */
@@ -111,15 +115,17 @@
  position:relative;
  z-index:2;
  width:min(76vw,490px);
- height:100%;
- max-height:48dvh;
+ grid-area:1 / 1;
+ height:min(46dvh,100%);
+ min-height:0;
  object-fit:contain;
- align-self:end;
+ align-self:center;
  pointer-events:none;
  filter:drop-shadow(0 9px 14px #21190766);
- animation:story-prop-in .32s ease-out both;
+
 }
 .summer-story .vn-stage.has-prop .vn-dialogue {
+ grid-area:2 / 1;
  position:relative;
  inset:auto;
  transform:none;

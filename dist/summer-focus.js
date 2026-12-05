@@ -24,6 +24,8 @@ const cityCaseNotes = {
 };
 function showSummerFinale(){
  const run=state.runs[active], episode=currentSummerEpisode(), index=run.episode || 0;
+ recordFinishedEpisode();
+ save();
  const last=episode.end-1, city=active===0;
  const paidAction=(target,advance)=>()=>payForReading(active,target,()=>{finale.close();advance()});
  ReaderViews.finale(finale, {
@@ -32,7 +34,7 @@ function showSummerFinale(){
   decision:city ? stories[0].scenes[last][2][run.decisions?.[last]]?.[0] : undefined,
   totals:run, baseline:run.episodeBaseline || {},
   next:index < activeEpisodes().length-1 ? paidAction(index+1,nextSummerEpisode) : undefined,
-  replay:paidAction(index,replaySummerEpisode), home:()=>{finale.close();closeReader()}
+  replay:paidAction(index,replaySummerEpisode), home:()=>{finale.close();closeReader();openHome()}
  });
  finale.classList.toggle('city-finale',city);
  finale.classList.toggle('moon-finale',active===2);
