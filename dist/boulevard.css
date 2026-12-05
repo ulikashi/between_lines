@@ -116,8 +116,14 @@ body[data-story-theme="riviera"] :is(#name-dialog,#fitting-room) {border-top:7px
 body[data-story-theme="riviera"] .fitting-mirror {background:url('../assets/ornaments/maiolica-border.svg') bottom/140px 23px repeat-x,radial-gradient(ellipse,#fffbef,#ead8ad);border-radius:45% 45% 0 0}
 body[data-story-theme="moon"] .fitting-mirror {background:repeating-linear-gradient(0deg,#86c2bf0e 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#86c2bf0e 0 1px,transparent 1px 24px);border-color:#7caaa8}
 body[data-story-theme="moon"] :is(#name-dialog,#reading-menu,#fitting-room) h2 {font-weight:500;letter-spacing:.025em}
-#story-preview[data-story-theme] .preview-heading > div {background:linear-gradient(transparent,var(--field) 42px);color:var(--room-ink)}
-#story-preview[data-story-theme] :is(.preview-genre,.preview-status,h2) {color:var(--room-ink);font-family:var(--title)}
+#story-preview .preview-heading {min-height:0;aspect-ratio:2/3}
+#story-preview .preview-heading > img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#story-preview[data-story-theme] .preview-heading > div {
+  padding-top:24px;
+  background:linear-gradient(transparent,rgba(0,0,0,.12) 30%,rgba(0,0,0,.18));
+  color:white;text-shadow:0 1px 3px #000,0 1px 8px #0009
+}
+#story-preview[data-story-theme] :is(.preview-genre,.preview-status,h2) {color:inherit;font-family:var(--title)}
 #story-preview[data-story-theme] .preview-start {background:var(--key);color:#fff5e3;border-color:var(--metal)}
 /* The tear-off edge separates the face value from the price. */
 #info .offer.marks,#info .wallet-grid > div:first-child {

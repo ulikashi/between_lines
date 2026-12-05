@@ -187,7 +187,7 @@ function renderReadingScene(){
  if(c){
   const emotion=visualAssets.emotions.find(e=>e.id===frame.emotion)||visualAssets.emotions[0];
   const costume=frame.costume || direction.costumes?.[c.id];
-  const file=figureFile(readingLook(active,c.id,costume,run)),nextKey=file;
+  const file=dialogueFigure(active,c.id,costume,run,emotion.id),nextKey=c.id;
   if(portraitKey!==nextKey)portrait.classList.remove('is-visible');
   const img=new Image();img.onload=()=>{if(request!==characterRequest)return;
    img.className='reading-figure';img.alt='';portrait.replaceChildren(img);

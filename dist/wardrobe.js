@@ -57,12 +57,21 @@ const personalWardrobes={
 };
 function readingLook(storyId,character,costume,run){
  if(storyId===1)return summerFigure(character,run);
- if(character==='moon-iva')return 'moonpearl';
  if(character==='moon-lera' && costume==='eva')return 'moon-eva';
  const room=personalWardrobes[storyId];
  if(character!==room.heroine)return character;
  const outfit=room.outfits.find(([id])=>id===run.equippedLook);
  return (outfit || room.outfits[0])[0];
+}
+// Each expression uses the same character, costume and framing as its neutral pose.
+function dialogueFigure(storyId, character, costume, run, emotion) {
+ const look=readingLook(storyId,character,costume,run);
+ if(storyId===1)return figureFile(look);
+ const expression={
+  smile:'smile',tender:'smile',angry:'tense',afraid:'tense',
+  suspicious:'tense',sad:'tense',surprised:'tense'
+ }[emotion];
+ return figureFile(expression ? look+'-'+expression : look);
 }
 function ownedLooks(){
  if(active===1)return state.summerOwnedLooks;
