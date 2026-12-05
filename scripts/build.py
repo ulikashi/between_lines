@@ -20,7 +20,7 @@ def bundle(names,kind):
  (dist/relative).write_text(text)
  return relative
 script=bundle(['rules','app.js','application','episodes.js','visual-assets.js','dialogue-data.js','identity.js','summer-content.js','reading-audio.js','reader.js','summer-branches.js','summer-sequels.js','story-continuations.js','extended-dialogue.js','wardrobe.js','summer-focus.js','cloud-profile.js','shop.js','library-home.js'],'js')
-style=bundle(['corners.css','style.css','salon.css','reader.css','summer.css','library-home.css'],'css')
+style=bundle(['corners.css','style.css','salon.css','reader.css','summer.css','library-home.css','boulevard.css'],'css')
 index=(root/'web/index.template.html').read_text().replace('{{SCRIPT}}',script).replace('{{STYLE}}',style)
 (dist/'index.html').write_text(index)
 version=hashlib.sha256(index.encode()).hexdigest()[:16]
@@ -29,6 +29,8 @@ files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'as
 files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/full-length').glob('*.webp')))
 files.extend('./'+path.relative_to(dist).as_posix() for path in sorted((dist/'assets/traits').glob('*.svg')))
 files.extend('./assets/ornaments/'+name+'.svg' for name in ['bookmark','pearl'])
+files.append('./assets/fonts/great-vibes.ttf')
+files.extend('./assets/ornaments/'+name for name in ['wine-velvet.webp','chantilly.webp','theatre-counter.webp','maiolica-border.svg'])
 sw=(root/'web/sw.template.js').read_text().replace('__VERSION__',version).replace('__FILES__',json.dumps(files))
 (dist/'sw.js').write_text(sw)
 print(f'Built {version}: {script}, {style}')

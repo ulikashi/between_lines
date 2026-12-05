@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="14" viewBox="0 0 48 14" fill="none" stroke="#f0d9c9" stroke-width=".8">
+<path d="M0 1h48M0 3h48M0 3q12 18 24 0 12 18 24 0M0 4q12 20 24 0 12 20 24 0M0 3l12 9L24 3l12 9 12-9"/>
+<g id="fan"><path d="M4 3l8 9-4-9 4 9V3v9l4-9-4 9 8-9"/><circle cx="12" cy="12" r="1"/></g><use href="#fan" x="24"/></svg>

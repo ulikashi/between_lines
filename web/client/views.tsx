@@ -156,10 +156,10 @@ export function feature(container: Element, story: Story, run: Progress | undefi
       <div className="week-heading">Последние 7 дней <b>Серий: {total}</b></div>
       <div className="week-days">{days.map((day,i)=><div key={i}><span><GoalRing count={day.count} goal={goal}/><b>{day.count}</b></span><small>{day.label}</small></div>)}</div>
     </section>
-    <button className="balance-slip" onClick={openBalance}><strong>Баланс</strong>
+    <button className="balance-slip" onClick={openBalance}><strong>Баланс <Arrow/></strong>
       <span><Currency kind="bookmark"/><b id="home-marks">—</b><small>Билеты</small></span>
       <span><Currency kind="pearl"/><b id="home-pearls">—</b><small>Жемчужины</small></span></button>
-    <button className="home-shop" onClick={openShop}><svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor"><path d="m6 18 4-10h22l4 10M8 20v15h26V20M5 18q3 8 8 0 4 8 8 0 4 8 8 0 4 8 8 0M16 35V24h9v11"/></svg>
+    <button className="home-shop" onClick={openShop}>
       <span><strong>Лавка</strong><small>Наборы билетов и жемчужин за звёзды</small></span><Arrow/></button>
     <div className="collection-link"><div><h2>Коллекция историй</h2><p>Все истории, жанры и поиск.</p></div>
       <button aria-label="Открыть коллекцию историй" onClick={openLibrary}><Arrow/></button></div>
@@ -262,7 +262,7 @@ function WalletView({shop, available, giftToday, wallet, next, message, missing,
   const packs = Object.entries(wallet?.packs ?? {})
   const [selected, select]=useState('')
   const pack=wallet?.packs?.[selected]
-  if(shop) return <><h2>Лавка</h2>{message && <p role="status">{message}</p>}
+  if(shop) return <section className="shop-catalog"><h2>Лавка</h2>{message && <p role="status">{message}</p>}
     {pack ? <><h3>{pack.marks ? 'Билеты' : 'Жемчужины'} · {pack.marks || pack.pearls}</h3>
       <p>Стоимость в звёздах: {pack.stars}</p>
       <label className="purchase-terms"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Принимаю условия покупки. Набор зачисляется на этот аккаунт после оплаты. Поддержка и возвраты — /paysupport в боте.</label>
@@ -273,10 +273,10 @@ function WalletView({shop, available, giftToday, wallet, next, message, missing,
         const base=packs.map(([,item])=>item).filter(item=>item[kind]).sort((a,b)=>a[kind]!-b[kind]!)[0]
         const equivalent=base.stars * p[kind]! / base[kind]!
         const discount=Math.round(100*(1-p.stars/equivalent))
-        return <button className="pack" key={sku} disabled={!available} onClick={()=>select(sku)}>
-        <Currency kind={p.marks?'bookmark':'pearl'}/><span>{p.marks?'Билеты':'Жемчужины'} · {p.marks || p.pearls}
+        return <button className={"pack offer "+kind} key={sku} disabled={!available} onClick={()=>select(sku)}>
+        <Currency kind={p.marks?'bookmark':'pearl'}/><span><strong>{p.marks || p.pearls}</strong> {p.marks ? (new Intl.PluralRules('ru').select(p.marks)==='few'?'билета':'билетов') : 'жемчужин'}
         {discount>0 && <small className="pack-saving">−{discount}%</small>}</span><b>{discount>0 && <del aria-label={"Цена в малых наборах: "+equivalent+" звёзд"}>{equivalent}</del>}{p.stars} звёзд</b></button>})}
-      {!available && <p>Для покупки открой лавку в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота</a></p>}</>}</>
+      {!available && <p>Для покупки открой лавку в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота</a></p>}</>}</section>
   return <><div className="folio">Кошелёк читателя</div><h2>Баланс</h2><div className="account-grid wallet-grid">
     <div><Currency kind="bookmark"/><strong>{wallet?.unlimited ? '∞' : wallet?.marks ?? '—'}</strong><b>Билеты</b><small>Для новых серий</small></div>
     <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>

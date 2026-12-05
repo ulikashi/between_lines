@@ -1,5 +1,5 @@
 const availablePlay=play;
-play=function(id){reader.classList.toggle('summer-story',id===1);readingMenu.classList.toggle('summer-menu',id===1);availablePlay(id)};
+play=function(id){document.body.dataset.storyTheme=['city','riviera','moon'][id];reader.classList.toggle('summer-story',id===1);readingMenu.classList.toggle('summer-menu',id===1);availablePlay(id)};
 stories[1].description='Ты приехала к морю, чтобы снова услышать себя. Но на чужой премьере узнаёшь собственную историю.';
 const preview = document.createElement('dialog');
 preview.id = 'story-preview';
@@ -9,6 +9,7 @@ document.addEventListener('click', event => {
  const trigger = event.target.closest('[data-preview]');
  if (!trigger) return;
  const story = stories[Number(trigger.dataset.preview)];
+ preview.dataset.storyTheme=['city','riviera','moon'][story.id];
  ReaderViews.preview(preview, story, imageUrl(story), episodesFor(story.id).length,
    Boolean(state.runs[story.id]), () => play(story.id));
 });
