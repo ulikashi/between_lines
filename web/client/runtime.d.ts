@@ -35,3 +35,5 @@ declare function renderReadingScene(): void
 declare function showLibraryPage(library: boolean): void
 declare function chooseSummer(choice: number): void
 declare function currencyIcon(kind: string): string
+
+declare function selectChoice(index: number): void

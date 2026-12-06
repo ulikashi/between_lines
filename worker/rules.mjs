@@ -1,4 +1,20 @@
-const economyRules = (() => {
+// Stable purchase IDs survive edits to story order. Positions are zero-based.
+const sceneCatalog = [
+ // {id:'scene:city:station',story:0,step:3,choice:1,kind:'dialogue',cost:8},
+];
+function createRules(catalog){
+ const ranges={dialogue:[5,10],secret:[10,15],bond:[15,25],romance:[25,35],
+  intimate:[35,50],turningPoint:[40,50],unique:[50,80]};
+ const positions=new Map(), scenePrices=new Map();
+ for(const {id,story,step,choice,kind,cost} of catalog){
+  const key=[story,step,choice].join(':');
+  if(!/^scene:[a-z0-9:-]+$/.test(id)||!Object.hasOwn(ranges,kind)||
+     !Number.isInteger(cost)||cost<ranges[kind][0]||cost>ranges[kind][1]||
+     positions.has(key)||scenePrices.has(id))throw Error('Invalid premium scene: '+id);
+  positions.set(key,id);
+  scenePrices.set(id,cost);
+ }
+ const sceneAt=(story,step,choice)=>positions.get([story,step,choice].join(':'));
  const interval=4*3600000, cap=3;
  const prices={linen:0,rose:15,coral:35,ivory:0,silk:15,couture:35,citycoat:0,citytweed:15,citywine:35,moonwork:0,moonblue:15,moonpearl:35};
  const day=now=>new Date(now+3*3600000).toISOString().slice(0,10);
@@ -22,11 +38,13 @@ const economyRules = (() => {
    w.next=w.marks===cap?0:w.next+count*interval;
   }
  }
+ const giftPearls=streak=>5+(streak-1)%7;
  function claimGift(w,now){
   const today=day(now);
   if(w.day>=today)return false;
+  w.streak=w.day===day(now-86400000)?(w.streak||0)+1:1;
   w.day=today;
-  w.pearls+=3;
+  w.pearls+=giftPearls(w.streak);
   w.marks+=1;
   if(w.marks>=cap)w.next=0;
   w.giftDay=today;
@@ -50,7 +68,8 @@ const economyRules = (() => {
    return 200;
   }
   const episode=typeof id==='string'&&/^[012]-\d{1,2}$/.test(id);
-  if(!episode&&!Object.hasOwn(prices,id))return 400;
+  const cost=scenePrices.get(id)??(Object.hasOwn(prices,id)?prices[id]:undefined);
+  if(!episode&&cost===undefined)return 400;
   if(w.owned.includes(id))return 200;
   if(!unlimited){
    if(episode){
@@ -58,8 +77,8 @@ const economyRules = (() => {
     w.marks--;
     if(w.marks<cap&&!w.next)w.next=now+interval;
    }else{
-    if(w.pearls<prices[id])return 402;
-    w.pearls-=prices[id];
+    if(w.pearls<cost)return 402;
+    w.pearls-=cost;
    }
   }
   w.owned.push(id);
@@ -69,6 +88,7 @@ const economyRules = (() => {
   "marks-3-v1":{marks:3,pearls:0,stars:25}, "marks-12-v1":{marks:12,pearls:0,stars:80},
   "pearls-35-v1":{marks:0,pearls:35,stars:50}, "pearls-140-v1":{marks:0,pearls:140,stars:160}
  };
- return {packs,create,refresh,claimGift,buy,prices,cap,interval};
-})();
-export {economyRules as rules};
+ return {sceneAt,sceneCost:id=>scenePrices.get(id),packs,create,refresh,claimGift,giftPearls,buy,prices,cap,interval};
+}
+const economyRules=createRules(sceneCatalog);
+export {economyRules as rules,createRules};

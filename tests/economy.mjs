@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rules} from '../worker/rules.mjs';
+import {rules,createRules} from '../worker/rules.mjs';
 import {ReaderProfile} from '../worker/index.mjs';
 const now=Date.UTC(2026,10,30,12);
 const w=rules.create({runs:{1:{episode:1,outfits:{6:1}}}},now);
@@ -14,13 +14,24 @@ rules.refresh(w,now+86400000);
 rules.refresh(w,now+86400000);
 assert(rules.claimGift(w,now+86400000));
 assert.equal(rules.claimGift(w,now+86400000),false);
-assert.deepEqual([w.marks,w.next,w.pearls],[4,0,18]);
+assert.deepEqual([w.marks,w.next,w.pearls],[4,0,20]);
 assert.equal(rules.buy(w,'silk',now,false),200);
 assert.equal(rules.buy(w,'silk',now,false),200);
-assert.equal(w.pearls,3);
+assert.equal(w.pearls,5);
 assert.equal(rules.buy(w,'coral',now,false),402);
 assert.equal(rules.buy(w,'coral',now,true),200);
-assert.equal(w.pearls,3);
+assert.equal(w.pearls,5);
+const daily=rules.create(null,now);
+const start=Date.UTC(2026,11,31,20,59);
+for(const [i,reward] of [5,6,7,8,9,10,11,5].entries()){
+ const at=i?start+60000+(i-1)*86400000:start;
+ const before=daily.pearls;
+ assert(rules.claimGift(daily,at));
+ assert(!rules.claimGift(daily,at));
+ assert.deepEqual([daily.streak,daily.pearls-before,daily.marks],[i+1,reward,4+i]);
+}
+assert(rules.claimGift(daily,start+9*86400000));
+assert.deepEqual([daily.streak,daily.pearls],[1,15+56+5+5]);
 const data=new Map(),tx={get:k=>data.get(k),put:(k,v)=>data.set(k,v)};
 const profile=new ReaderProfile({storage:{transaction:fn=>fn(tx)}});
 const payment={telegram_payment_charge_id:'test',total_amount:1,pack:{marks:2,pearls:5}};
@@ -85,3 +96,22 @@ for(let i=0;i<2;i++)await webhook({message:{chat:{id:buyer},refunded_payment:{
 }}});
 assert.equal((await summary()).refunds,25);
 assert.equal((await worker.fetch(new Request('https://test/api/admin'),env)).status,401);
+
+const scene={id:'scene:city:test',story:0,step:2,choice:1,kind:'unique',cost:80};
+for(const changes of [{cost:81},{cost:49},{kind:'line',cost:5},{kind:'dialogue',cost:11}]){
+ assert.throws(()=>createRules([{...scene,...changes}]));
+}
+const premium=createRules([scene]);
+const purse=premium.create(null,now);
+assert.equal(premium.sceneAt(0,2,0),undefined);
+assert.equal(premium.sceneAt(0,2,1),scene.id);
+assert.equal(premium.buy(purse,scene.id,now,false),402);
+purse.pearls=95;
+for(const seq of [1,2]){
+ for(const item of ['read-0-0-'+seq,scene.id,'citytweed'])
+  assert.equal(premium.buy(purse,item,now,false),200);
+ assert.equal(purse.pearls,0);
+}
+assert.equal(purse.marks,1);
+assert.equal(premium.buy(purse,'scene:fake',now,false),400);
+console.log('Premium scene and outfit replay checks passed');

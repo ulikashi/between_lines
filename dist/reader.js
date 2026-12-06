@@ -199,7 +199,7 @@ function renderReadingScene(){
  $('#story-text').textContent=personalizedText(frame.text);$('#vn-live').scrollTop=0;
  const last=run.beat===frames.length-1;
  ReaderViews.choices($('#choices'), !finished && last && !run.pendingChoice
-   ? story.scenes[sceneIndex][2].map(choice => personalizedText(choice[0])) : []);
+   ? story.scenes[sceneIndex][2].map((choice,i) => choiceLabel(personalizedText(choice[0]),active,sceneIndex,i)) : []);
  run.readerVersion=3;if(active===1)run.summerEdition=2;save();
  if(reader.open&&!readingMenu.open&&!reader.contains(document.activeElement))$('.vn-stage').focus({preventScroll:true});
 }

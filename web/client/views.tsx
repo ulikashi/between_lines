@@ -143,7 +143,7 @@ export function feature(container: Element, story: Story, run: Progress | undefi
   const today=days[6].count
   const total=days.reduce((sum,d)=>sum+d.count,0)
   paint(container, <>
-    <article className="reading-slip" style={{backgroundImage:`linear-gradient(0deg,#170f17 0%,#20151ba6 42%,transparent 87%),url(${image})`}}>
+    <article className="reading-slip" data-story-theme={['city','riviera','moon'][story.id]} style={{backgroundImage:`linear-gradient(0deg,#170f17 0%,#20151ba6 42%,transparent 87%),url(${image})`}}>
       <div><p className="folio">{run ? 'Твоя закладка' : 'Первая история'}</p>
       <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((next ?? run.episode ?? 0)+1) : story.place}</p>
       <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
@@ -206,6 +206,7 @@ export function preview(dialog: HTMLDialogElement, story: Story, image: string, 
           {started ? 'Продолжить чтение' : <>Начать читать · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>
       </div></div></>)
   dialog.showModal()
+  dialog.focus({preventScroll:true})
 }
 
 export function choices(container: Element, labels: string[]) {
@@ -259,9 +260,9 @@ export function profile(container: Element, user: TelegramUser | undefined, stat
 }
 
 interface Pack {marks?: number, pearls?: number, stars: number}
-interface Wallet {marks: number, pearls: number, unlimited?: boolean, packs?: Record<string, Pack>}
-function WalletView({shop, available, giftToday, wallet, next, message, missing, purchase}: {
-  shop:boolean, available:boolean, giftToday: boolean, wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
+interface Wallet {streak?: number, marks: number, pearls: number, unlimited?: boolean, packs?: Record<string, Pack>}
+function WalletView({shop, available, giftToday, nextGift, wallet, next, message, missing, purchase}: {
+  shop:boolean, available:boolean, giftToday: boolean, nextGift:number, wallet: Wallet | null, next: string, message: string, missing?: 'bookmark'|'pearl', purchase: (sku: string) => Promise<void>
 }) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -283,12 +284,16 @@ function WalletView({shop, available, giftToday, wallet, next, message, missing,
         <Currency kind={p.marks?'bookmark':'pearl'}/><span><strong>{p.marks || p.pearls}</strong> {p.marks ? (new Intl.PluralRules('ru').select(p.marks)==='few'?'билета':'билетов') : 'жемчужин'}
         {discount>0 && <small className="pack-saving">−{discount}%</small>}</span><b>{discount>0 && <del aria-label={"Цена в малых наборах: "+equivalent+" звёзд"}>{equivalent}</del>}{p.stars} звёзд</b></button>})}
       {!available && <p>Для покупки открой лавку в Telegram. <a href="https://t.me/BetweenLinesApp">Открыть бота</a></p>}</>}</section>
-  return <><div className="folio">Кошелёк читателя</div><h2>Баланс</h2><div className="account-grid wallet-grid">
+  return <><h2 className="wallet-title">Баланс</h2><div className="account-grid wallet-grid">
     <div><Currency kind="bookmark"/><strong>{wallet?.unlimited ? '∞' : wallet?.marks ?? '—'}</strong><b>Билеты</b><small>Для новых серий</small></div>
-    <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для особых выборов</small></div></div>
+    <div><Currency kind="pearl"/><strong>{wallet?.unlimited ? '∞' : wallet?.pearls ?? '—'}</strong><b>Жемчужины</b><small>Для гардероба</small></div></div>
     {message && <p role="status">{message}{missing && <Currency kind={missing}/>}</p>}
     <div className="account-line"><b>Билет каждые 4 часа</b><span>{next}</span></div>
-    <div className="account-line"><b>Подарок за вход</b><span>{giftToday ? 'Сегодня начислено' : 'Каждый день'} · 3 жемчужины и 1 билет</span></div>
+    {wallet && <div className="account-line login-streak">
+      <b>Дней подряд · {wallet.streak ?? 0}</b>
+      <span>{giftToday ? 'Завтра' : 'За вход'} · {nextGift} жемчужин и 1 билет</span>
+      <small>Каждую неделю от 5 до 11 жемчужин. После пропуска начинаешь с 5.</small>
+    </div>}
     </>
 }
 export function wallet(container: Element, props: Parameters<typeof WalletView>[0]) {

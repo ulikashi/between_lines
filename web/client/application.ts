@@ -83,7 +83,7 @@ document.addEventListener('click', event => {
     state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved,id]
     render()
   }
-  if (data.choice !== undefined) choose(Number(data.choice))
+  if (data.choice !== undefined) selectChoice(Number(data.choice))
   if (data.replay !== undefined) restart()
   if (data.library !== undefined) closeReader()
 })

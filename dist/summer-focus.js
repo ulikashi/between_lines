@@ -3,6 +3,7 @@ play=function(id){document.body.dataset.storyTheme=['city','riviera','moon'][id]
 stories[1].description='Ты приехала к морю, чтобы снова услышать себя. Но на чужой премьере узнаёшь собственную историю.';
 const preview = document.createElement('dialog');
 preview.id = 'story-preview';
+preview.autofocus = true;
 preview.setAttribute('aria-labelledby', 'preview-title');
 document.body.append(preview);
 document.addEventListener('click', event => {
