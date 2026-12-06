@@ -25,7 +25,7 @@ function renderFeature() {
    date.setDate(date.getDate()-6+index);
    return {label:date.toLocaleDateString('ru',{weekday:'short'}), count:totals.filter(day=>day===localDay(date)).length};
  });
- ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], nextUnreadEpisode(story.id), 'assets/backgrounds/'+['city','summer','moon'][story.id]+'-01-hd.jpg', days, state.goal || 1,
+ ReaderViews.feature($('#frontispiece'), story, state.runs[story.id], nextUnreadEpisode(story.id), seasonStory(story).season>1 ? seasonStory(story).image : 'assets/backgrounds/'+['city','summer','moon'][story.id]+'-01-hd.jpg', days, state.goal || 1,
    goal => {state.goal=goal;save();renderFeature()}, () => $('[data-view="all"]').click(),
    () => walletButton.click(), () => openShop());
  if(document.querySelector('.wallet-button') && balance) updateBalance();

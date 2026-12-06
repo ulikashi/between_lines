@@ -147,7 +147,7 @@ function openReadingMenu(){
  if(readingMenu.open)return;
  const run=state.runs[active];
  $('#menu-story').textContent=stories[active].title;
- $('#menu-episode').textContent=`Серия ${(run.episode||0)+1} · ${currentSummerEpisode().title}`;
+ $('#menu-episode').textContent=`Сезон ${Math.floor((run.episode||0)/10)+1} · Серия ${(run.episode||0)%10+1} · ${currentSummerEpisode().title}`;
  readingMenu.showModal();
 }
 $('#vn-menu-toggle').onclick=openReadingMenu;

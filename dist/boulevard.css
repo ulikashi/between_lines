@@ -270,3 +270,18 @@ dialog.daily-gift::before {
 .reader-profile .account-grid button:active {background:#ffdbc625}
 .reader-profile .account-line {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:16px 0 0;line-height:1.5}
 .reader-profile + small:not(:empty) {display:block;margin-top:14px;color:var(--blush)}
+
+.cover .season-tag{position:absolute;top:12px;left:12px;padding:5px 12px;border:1px solid #e4c79988;border-radius:20px;background:#24131ce6;color:#ffebc8;font:600 14px/1.25 Georgia,serif;pointer-events:none;z-index:2}
+.season-shelf{grid-column:1/-1;min-width:0;margin-top:16px}
+.season-shelf h3{font:400 26px/1.2 var(--title);margin:0 0 12px}
+.season-archive{color:#fff1db;background:#271720;border-top:1px solid #ba918365;font:15px/1.45 Georgia,serif;text-align:left}
+.season-archive summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px;list-style:none}
+.season-archive summary::-webkit-details-marker{display:none}
+.season-archive summary img{width:46px;height:69px;object-fit:cover;border-radius:4px}
+.season-archive small{display:block;color:#dec5aa;margin-top:4px}
+.season-archive b{margin-left:auto;font:13px/1.4 Georgia,serif;color:#f9dfaa;border:1px solid #d6ae755e;padding:3px 8px;border-radius:18px;white-space:nowrap}
+.season-archive p,.season-archive ol{margin:0;padding:6px 18px 16px}
+.season-archive ol{padding-left:42px}
+#story-preview[data-story-theme] .preview-heading>div{background:linear-gradient(transparent,#130e14cc 30%,#130e14f5);padding-top:56px}
+#story-preview .preview-heading{overflow:hidden}
+#story-preview .preview-status{font-size:15px}

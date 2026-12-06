@@ -9,11 +9,13 @@ document.body.append(preview);
 document.addEventListener('click', event => {
  const trigger = event.target.closest('[data-preview]');
  if (!trigger) return;
- const story = stories[Number(trigger.dataset.preview)];
- preview.dataset.storyTheme=['city','riviera','moon'][story.id];
- ReaderViews.preview(preview, story, imageUrl(story), episodesFor(story.id).length,
-   Boolean(state.runs[story.id]), () => play(story.id));
+ openSeason(Number(trigger.dataset.preview));
 });
+function openSeason(id){
+ const story = stories[id];
+ preview.dataset.storyTheme=['city','riviera','moon'][story.id];
+ ReaderViews.preview(preview, seasonStory(story), () => play(story.id));
+}
 const finale=document.createElement('dialog');finale.id='summer-finale';finale.setAttribute('aria-labelledby','finale-title');document.body.append(finale);
 const cityCaseNotes = {
  'Вторичный приезд':'Рут помнит, что я отпустила Джеймса. Я помню, как впервые встретила его сегодня на вокзале.',
@@ -30,11 +32,11 @@ function showSummerFinale(){
  const last=episode.end-1, city=active===0;
  const paidAction=(target,advance)=>()=>payForReading(active,target,()=>{finale.close();advance()});
  ReaderViews.finale(finale, {
-  city, traits:storyTraits[active], story:stories[active].title, title:episode.title, number:index+1,
+  city, traits:storyTraits[active], story:stories[active].title, title:episode.title, number:index%10+1, season:Math.floor(index/10)+1,
   note:cityCaseNotes[episode.title] || '',
   decision:city ? stories[0].scenes[last][2][run.decisions?.[last]]?.[0] : undefined,
   totals:run, baseline:run.episodeBaseline || {},
-  next:index < activeEpisodes().length-1 ? paidAction(index+1,nextSummerEpisode) : undefined,
+  next:index < activeEpisodes().length-1 ? (index%10===9 ? ()=>{finale.close();closeReader();openSeason(active)} : paidAction(index+1,nextSummerEpisode)) : undefined,
   replay:paidAction(index,replaySummerEpisode), home:()=>{finale.close();closeReader();openHome()}
  });
  finale.classList.toggle('city-finale',city);

@@ -19,13 +19,32 @@ function $<T extends HTMLElement = HTMLElement>(selector: string): T {
   return element!
 }
 const imageUrl = (story: Pick<ReaderStory, 'id'>) => ['assets/city.png','assets/summer.png','assets/moon.png'][story.id]
+// Storage, purchases and scores keep their original zero-based episode IDs.
+function seasonStory(story: ReaderStory) {
+  const id = story.id, run = state.runs[id], episodes = episodesFor(id)
+  const next = nextUnreadEpisode(id)
+  const index = next ?? run?.episode ?? 0
+  const season = Math.floor(index / 10) + 1
+  const covers = [imageUrl(story), ['assets/city-season-2.png','assets/summer-season-2.png'][id]]
+  const descriptions = [story.description, [
+    'В Уиткомбе возвращаются люди, которых город успел забыть. Вы с Рут ищете следы своего детства над рыбной лавкой. Почему в чужом окне сушатся чулки твоей куклы?',
+    'Теперь твои рассказы читают вслух по воскресеньям. Из Турина приходит предложение издать книгу, Лука собирается уехать, а Карло снова оказывается рядом. Кого ты впустишь в свою новую жизнь?'
+  ][id]]
+  const edition = (n:number) => ({
+    season:n, image:covers[n-1] || imageUrl(story), description:descriptions[n-1] || story.description,
+    titles:episodes.slice((n-1)*10,n*10).map(e=>e.title)
+  })
+  return {...story,...edition(season), current:index%10+1, ticket:!run || next!==null,
+    finished:!!run && next===null && run.step>=episodes[index].end,
+    completed:Array.from({length:season-1},(_,i)=>edition(season-1-i))}
+}
 function save() {
   try { localStorage.setItem(storageKey,JSON.stringify(state)) } catch {}
   $('#mycount').textContent = String(Object.keys(state.runs).length)
 }
 function render() {
   renderFeature()
-  ReaderViews.library($('#cards'), $('#section-title'), stories, state, view, filter, query, imageUrl, recoverLibrary)
+  ReaderViews.library($('#cards'), $('#section-title'), stories.map(seasonStory), state, view, filter, query, recoverLibrary)
   save()
 }
 const readerDialog = $<HTMLDialogElement>('#reader')

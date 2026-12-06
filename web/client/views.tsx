@@ -18,7 +18,16 @@ interface LibraryState {
   saved: number[]
   runs: Partial<Record<number, Progress>>
 }
-type Cover = (story: Story) => string
+interface Edition {season:number, image:string, description:string, titles:string[]}
+type SeasonStory = Story & Edition & {current:number, ticket:boolean, finished:boolean, completed:Edition[]}
+function Archive({story, edition}: {story:Story, edition:Edition}) {
+  return <details className="season-archive"><summary>
+    <img src={edition.image} alt="" loading="lazy"/>
+    <span>{story.title}<small>Сезон {edition.season} · 10 из 10</small></span>
+    <b>✓ Завершён</b></summary>
+    <p>{edition.description}</p><ol>{edition.titles.map((title,i)=><li key={i}>{title}</li>)}</ol>
+  </details>
+}
 const roots = new WeakMap<Element, Root>()
 
 function paint(container: Element, view: ReactNode) {
@@ -145,7 +154,7 @@ export function feature(container: Element, story: Story, run: Progress | undefi
   paint(container, <>
     <article className="reading-slip" data-story-theme={['city','riviera','moon'][story.id]} style={{backgroundImage:`linear-gradient(0deg,#170f17 0%,#20151ba6 42%,transparent 87%),url(${image})`}}>
       <div><p className="folio">{run ? 'Твоя закладка' : 'Первая история'}</p>
-      <h1 id="feature-title">{story.title}</h1><p>{run ? 'Серия '+((next ?? run.episode ?? 0)+1) : story.place}</p>
+      <h1 id="feature-title">{story.title}</h1><p>{run ? 'Сезон '+(Math.floor((next ?? run.episode ?? 0)/10)+1)+' · Серия '+((next ?? run.episode ?? 0)%10+1) : story.place}</p>
       <button className="feature-action" data-play={run ? story.id : undefined} data-preview={run ? undefined : story.id}>
         {next !== null ? <>Начать за 1 <Currency kind="bookmark"/></> : run ? 'Продолжить' : 'Об истории'}</button></div>
     </article>
@@ -166,10 +175,10 @@ export function feature(container: Element, story: Story, run: Progress | undefi
   </>)
 }
 
-function Card({story, saved, image}: {story: Story, saved: boolean, image: string}) {
+function Card({story, saved, image}: {story: SeasonStory, saved: boolean, image: string}) {
   return <article className="card">
     <div className="cover"><img src={image} alt="" loading="lazy" />
-      <button className="card-open" data-preview={story.id} aria-label={'Об истории «'+story.title+'»'} />
+      <span className="season-tag">Сезон {story.season}</span><button className="card-open" data-preview={story.id} aria-label={'Об истории «'+story.title+'»'} />
       <button className="bookmark" data-save={story.id} aria-label={'Избранное: '+story.title} aria-pressed={saved}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><path d="M12 20S3 14.3 3 8.6C3 3.8 9.3 2.8 12 7c2.7-4.2 9-3.2 9 1.6C21 14.3 12 20 12 20Z"/></svg>
       </button></div>
@@ -180,32 +189,36 @@ function Card({story, saved, image}: {story: Story, saved: boolean, image: strin
   </article>
 }
 
-export function library(cards: Element, heading: Element, stories: Story[], state: LibraryState,
-  view: 'all'|'saved'|'mine', filter: string, query: string, image: Cover, recover: () => void) {
+export function library(cards: Element, heading: Element, stories: SeasonStory[], state: LibraryState,
+  view: 'all'|'saved'|'mine', filter: string, query: string, recover: () => void) {
   const list = stories.filter(s => (view === 'all' || (view === 'saved' ? state.saved.includes(s.id) : state.runs[s.id]))
     && (filter === 'Все' || s.tags.includes(filter)) && s.title.toLowerCase().includes(query))
   const filtered = Boolean(query) || filter !== 'Все'
   const emptyTitle = filtered ? 'Историй не найдено' : view === 'saved' ? 'Пока нет избранных историй' : 'Здесь будут начатые истории'
   const hint = filtered ? 'Попробуй другое название или выбери все жанры.' : view === 'saved'
     ? 'Нажми на сердечко на обложке, чтобы сохранить историю.' : 'Начни читать, и здесь появится твоя закладка.'
-  paint(cards, list.length ? list.map(s => <Card key={s.id} story={s} saved={state.saved.includes(s.id)} image={image(s)} />)
+  paint(cards, list.length ? <>{list.map(s => <Card key={s.id} story={s} saved={state.saved.includes(s.id)} image={s.image} />)}
+    {list.some(s=>s.completed.length>0) && <section className="season-shelf"><h3>Завершённые сезоны</h3>
+      {list.map(s=>s.completed.map(e=><Archive key={s.id+'-'+e.season} story={s} edition={e}/>))}</section>}</>
     : <div className="empty" data-empty-shelf={!filtered && view !== 'all' || undefined}><h3>{emptyTitle}</h3><p>{hint}</p>
       <button onClick={recover}>{filtered ? 'Сбросить поиск и жанр' : 'Выбрать историю'}</button></div>)
   paint(heading, <>{view === 'mine' ? 'Мои истории' : view === 'saved' ? 'Избранное' : 'Коллекция историй'}
     <span>{String(list.length).padStart(2,'0')}</span></>)
 }
 
-export function preview(dialog: HTMLDialogElement, story: Story, image: string, episodes: number, started: boolean, play: () => void) {
+export function preview(dialog: HTMLDialogElement, story: SeasonStory, play: () => void) {
   paint(dialog, <>
     <button className="preview-close" aria-label="Закрыть" onClick={() => dialog.close()}>×</button>
-    <div className="preview-heading"><img src={image} width="1024" height="1536" alt=""/>
+    <div className="preview-heading"><img src={story.image} width="1024" height="1536" alt=""/>
       <div><p className="preview-genre">{story.tags.join(' · ')}</p><h2 id="preview-title">{story.title}</h2>
-        <p className="preview-status">Серий доступно · {episodes}</p>
+        <p className="preview-status">Сезон {story.season} · Серия {story.current} из 10{story.titles.length<10 && <> · Доступно {story.titles.length}</>}</p>
         <p className="preview-description">{story.description}</p>
         <button className="primary preview-start" onClick={() => {dialog.close(); play()}}>
-          {started ? 'Продолжить чтение' : <>Начать читать · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>
-      </div></div></>)
+          {story.finished ? 'Итоги серии' : !story.ticket ? 'Продолжить чтение' : <>{story.current===1 ? 'Начать сезон' : 'Начать серию'} · 1 <img className="currency-icon" src="assets/ornaments/bookmark.svg" width="24" height="24" alt="Билет"/></>}</button>
+      </div></div>
+    {story.completed.map(e=><Archive key={e.season} story={story} edition={e}/>)}</>)
   dialog.showModal()
+  dialog.scrollTop=0
   dialog.focus({preventScroll:true})
 }
 
@@ -389,6 +402,7 @@ interface EpisodeResult {
   story: string
   title: string
   number: number
+  season: number
   note: string
   decision?: string
   totals: Partial<Record<Stat, number>>
@@ -400,7 +414,7 @@ interface EpisodeResult {
 export function finale(container: Element, result: EpisodeResult) {
   const {city, title, number, note, decision, totals, baseline} = result
   const actions = <>
-    {result.next && <button id="episode-next" onClick={result.next}>Следующая серия · 1 <Currency kind="bookmark"/></button>}
+    {result.next && <button id="episode-next" onClick={result.next}>{number===10 ? <>Открыть сезон {result.season+1}</> : <>Следующая серия · 1 <Currency kind="bookmark"/></>}</button>}
     <button id="episode-replay" onClick={result.replay}>Пройти серию заново · 1 <Currency kind="bookmark"/></button>
     <button id="episode-home" onClick={result.home}>На главный экран</button></>
   const rows = result.traits.map(trait => {
@@ -408,7 +422,7 @@ export function finale(container: Element, result: EpisodeResult) {
     return {...trait, total, gain: total - (baseline[trait.key] ?? 0)}
   })
   paint(container, <div className="finale-postcard"><section className="finale-letter">
-      <p className="finale-kicker">Серия {number} завершена</p><h2 id="finale-title">{title}</h2>
+      <p className="finale-kicker">{number===10 ? <>Сезон {result.season} завершён</> : <>Сезон {result.season} · Серия {number} завершена</>}</p><h2 id="finale-title">{title}</h2>
       <div className="finale-stats" aria-label="Характер героини">{rows.map(s=><div key={s.key} className="finale-stat">
         <img className="stat-icon" src={'assets/traits/'+s.icon+'.svg'} alt=""/><span className="stat-label">{s.label}</span>
         <span className="stat-value" aria-label={'Всего '+s.total}>{s.total}</span>

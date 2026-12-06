@@ -37,3 +37,5 @@ declare function chooseSummer(choice: number): void
 declare function currencyIcon(kind: string): string
 
 declare function selectChoice(index: number): void
+declare function episodesFor(id:number): {start:number,end:number,title:string}[]
+declare function nextUnreadEpisode(id:number): number|null
