@@ -15,10 +15,11 @@
 body {background:#250c13;isolation:isolate;color:var(--ivory)}
 body::before {background:linear-gradient(#1b080e75,#1b080e9c),var(--fabric) center/cover;opacity:1;z-index:-1}
 #app > header {background:linear-gradient(#220b14df,#220b1438);border-bottom-color:#cfaa9c44}
+#app:has(#frontispiece:not([hidden])) > header {background:none;border-color:transparent;box-shadow:none}
 #app > header .logo {color:var(--ivory);font-style:italic}
 .cards .card,.reading-week,#info,.daily-gift {background:var(--velvet);color:var(--ivory);border:1px solid #ba918380}
 .cards .card h3,.cards .preview-name,.cards .story-summary p {color:var(--ivory)}
-body nav.library-tabs {background:linear-gradient(#411625fa,#2b101afc);border-color:#bb9283}
+body nav.library-tabs {background:linear-gradient(#411625c9,#2b101aca);border-color:#bb9283;backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border-radius:32px}
 .reading-week {position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(54px,8vw,95px)}
 .reading-week::before {
   content:'';position:absolute;inset:0 0 auto;height:clamp(66px,12vw,125px);z-index:-1;
@@ -89,17 +90,17 @@ body nav.library-tabs {background:linear-gradient(#411625fa,#2b101afc);border-co
 /* Story surfaces use the setting selected by the reader. */
 [data-story-theme="city"] {
   --room:linear-gradient(130deg,#324346,#192a30 68%,#233436);
-  --room-ink:#f4ead6;--metal:#bfa880;--key:#573046;--field:#16292c;
+  --room-ink:#f4ead6;--metal:#bfa880;--key:#573046;--key-ink:#fff5e3;--field:#16292c;
   --scenery:url('../assets/backgrounds/city-01-hd.jpg');--title:Georgia,serif;
 }
 [data-story-theme="riviera"] {
   --room:linear-gradient(135deg,#fff8e4,#eee0be 72%,#f7edd1);
-  --room-ink:#24474f;--metal:#a2895e;--key:#244d84;--field:#fff9e9;
+  --room-ink:#24474f;--metal:#a2895e;--key:#c7e1ec;--key-ink:#203f51;--field:#fff9e9;
   --scenery:url('../assets/backgrounds/summer-01-hd.jpg');--title:var(--display);
 }
 [data-story-theme="moon"] {
   --room:repeating-linear-gradient(0deg,transparent 0 17px,#8dbfc407 18px),linear-gradient(132deg,#223a41,#102028 70%);
-  --room-ink:#ddf0ec;--metal:#d39a6d;--key:#673129;--field:#0d2026;
+  --room-ink:#ddf0ec;--metal:#6cabb9;--key:linear-gradient(120deg,#183346,#081722 85%);--key-ink:#ddf0ec;--field:#0d2026;
   --scenery:url('../assets/backgrounds/moon-01-hd.jpg');--title:system-ui,sans-serif;
 }
 body[data-story-theme] :is(#fitting-room,#reading-menu,#name-dialog) {
@@ -111,7 +112,7 @@ body[data-story-theme] :is(#look-terms,#name-dialog label,#name-dialog p,#readin
 body[data-story-theme] #reading-menu .reading-cover {background:linear-gradient(0deg,#102229e8,transparent),var(--scenery) center 46%/cover}
 body[data-story-theme] #reading-menu .reading-option {border-color:var(--metal)}
 body[data-story-theme] #reading-menu .reading-links button {background:transparent}
-body[data-story-theme] :is(#wear-look,.fitting-mirror button,#vn-resume,.name-start) {background:var(--key)!important;color:#fff5e3!important;border:1px solid var(--metal)}
+body[data-story-theme] :is(#wear-look,.fitting-mirror button,#vn-resume,.name-start) {background:var(--key)!important;color:var(--key-ink)!important;border:1px solid var(--metal)}
 body[data-story-theme] #name-dialog #hero-name {background:var(--field);color:var(--room-ink);border-color:var(--metal)}
 body[data-story-theme] #reading-menu input {accent-color:var(--metal)}
 body[data-story-theme] .fitting-mirror {border-color:var(--metal)}
@@ -132,7 +133,7 @@ body[data-story-theme="moon"] :is(#name-dialog,#reading-menu,#fitting-room) h2 {
   color:white;text-shadow:0 1px 3px #000,0 1px 8px #0009
 }
 #story-preview[data-story-theme] :is(.preview-genre,.preview-status,h2) {color:inherit;font-family:var(--title)}
-#story-preview[data-story-theme] .preview-start {background:var(--key);color:#fff5e3;border-color:var(--metal)}
+#story-preview[data-story-theme] .preview-start {background:var(--key);color:var(--key-ink);border-color:var(--metal)}
 /* The tear-off edge separates the face value from the price. */
 #info .offer.marks,#info .wallet-grid > div:first-child {
   mask:radial-gradient(circle at 0 50%,transparent 5px,#000 5.7px) left/51% 100% no-repeat,
@@ -142,9 +143,6 @@ body[data-story-theme="moon"] :is(#name-dialog,#reading-menu,#fitting-room) h2 {
 #info .offer.pearls > .currency-icon {padding:3px;border-radius:50%;box-shadow:0 0 0 1px #b18997}
 
 #app #library .filters .chip:not(.selected) {border-block:1px solid #d5afa050;background:#411d276e}
-body[data-story-theme] #reader :is(#vn-wardrobe,#vn-menu-toggle) {
-  background:var(--key);border:1px solid var(--metal);color:#fff3d9;
-}
 
 button, [role="button"] { -webkit-tap-highlight-color:transparent }
 button:focus-visible, [role="button"]:focus-visible, .search input:focus-visible {
@@ -194,11 +192,11 @@ body[data-story-theme="city"] #reader .vn-dialogue {
 }
 body[data-story-theme="city"] #reader #story-text {color:#352c25}
 body[data-story-theme="city"] #reader .vn-speaker {
-  background:linear-gradient(120deg,#69483a,#402c28);border:3px double #c2a47c;border-radius:3px
+  border:3px double #c2a47c;border-radius:3px
 }
 body[data-story-theme="city"] #reader #vn-name {color:#fff2dc}
 body[data-story-theme="moon"] #reader .vn-dialogue {
-  background:linear-gradient(120deg,#183346,#081722 85%)!important;
+  background:var(--key)!important;
   border:1px solid #6cabb9!important;border-left:4px solid #8ce2de!important;
   border-radius:2px 16px 2px 10px!important;
   box-shadow:inset 0 0 0 4px #102533,0 5px 20px #040e16aa
@@ -208,7 +206,7 @@ body[data-story-theme="moon"] #reader .vn-dialogue::before {
   background:repeating-linear-gradient(110deg,#83d6d4 0 6px,transparent 6px 9px)
 }
 body[data-story-theme="moon"] #reader .vn-speaker {
-  background:#102a38;border:1px solid #70b9c9;border-left:4px solid #9de7de;border-radius:2px 10px 2px 2px
+  border:1px solid #70b9c9;border-left:4px solid #9de7de;border-radius:2px 10px 2px 2px
 }
 body[data-story-theme="moon"] #reader #vn-name {padding:0;border:0;color:#cdf8f0}
 body[data-story-theme="riviera"] #reader #choices button {
@@ -218,14 +216,17 @@ body[data-story-theme="riviera"] #reader #choices button {
     var(--key);
   box-shadow:0 2px 4px #243a4033
 }
-body[data-story-theme="riviera"] #reader #choices button:active {background-color:#193943;filter:brightness(.88)}
+body[data-story-theme="riviera"] #reader #choices button:active {filter:brightness(.92)}
 
-#app .reading-slip .feature-action,
-body[data-story-theme] #reader #choices button {
-  background-color:var(--key);border-color:var(--metal);color:#fff5e3;
+#app .reading-slip .feature-action {background:var(--key);border-color:var(--metal);color:#fff5e3}
+body[data-story-theme] #reader :is(#vn-wardrobe,#vn-menu-toggle,#choices button,.vn-speaker) {
+  background:var(--key);border-color:var(--metal);color:var(--key-ink);
 }
-#app .reading-slip .feature-action,
-body[data-story-theme="moon"] #reader #choices button {background-image:none}
+body[data-story-theme] #reader #vn-name {color:var(--key-ink)}
+body[data-story-theme="riviera"] #reader #choices button {
+  background-image:radial-gradient(closest-side,#947745 84%,transparent);
+  background-position:13px center;background-size:6px 6px;background-repeat:no-repeat;
+}
 #story-preview:focus,dialog.daily-gift:focus {outline:none}
 dialog.daily-gift {
   padding:0 20px 24px;overflow:auto;color:var(--ivory);
@@ -256,3 +257,16 @@ dialog.daily-gift::before {
 }
 #info .account-line.login-streak b {color:#f3cd99;font:600 24px/1.2 var(--display)}
 .login-streak small {color:#d8b9b1;line-height:1.5}
+
+#info:has(.reader-profile) {width:min(400px,92vw);padding:24px;text-align:left}
+#info .reader-profile .identity {margin:0 40px 22px 0;gap:14px}
+#info .reader-profile h2 {margin:0;font:600 28px/1.12 var(--display);text-align:left;color:var(--ivory)}
+.reader-profile .portrait {width:54px;height:54px}
+.reader-profile .account-grid button {
+  display:grid;justify-items:center;align-content:center;gap:6px;padding:14px 4px;
+  border:1px solid #bf948579;background:#ffdbc610;color:var(--ivory);
+  font:500 13px/1.35 Manrope,sans-serif;cursor:pointer;
+}
+.reader-profile .account-grid button:active {background:#ffdbc625}
+.reader-profile .account-line {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:16px 0 0;line-height:1.5}
+.reader-profile + small:not(:empty) {display:block;margin-top:14px;color:var(--blush)}

@@ -92,7 +92,6 @@ document.querySelectorAll<HTMLElement>('[data-view]').forEach(button => button.o
   view = button.dataset.view as LibraryView
   document.querySelectorAll('.nav').forEach(nav => nav.classList.toggle('active', nav === button))
   render()
-  $('#library').scrollIntoView({behavior:'smooth'})
 })
 document.querySelectorAll<HTMLElement>('[data-filter]').forEach(button => button.onclick = () => {
   filter = button.dataset.filter ?? 'Все'

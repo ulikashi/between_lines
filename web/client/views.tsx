@@ -247,16 +247,16 @@ function Portrait({name, url}: {name: string, url?: string}) {
       src={url} onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}/>}
   </span>
 }
-export function profile(container: Element, user: TelegramUser | undefined, state: LibraryState, story: Story, next: number | null, open: () => void) {
+export function profile(container: Element, user: TelegramUser | undefined, state: LibraryState, open: (view: 'mine' | 'saved') => void) {
   const name = user?.first_name || 'Мой профиль'
-  const run = state.runs[story.id]
-  paint(container, <><div className="folio">Читательский профиль</div>
+  paint(container, <div className="reader-profile">
     <div className="identity"><Portrait name={name} url={user?.photo_url}/><h2>{name}</h2></div>
-    <div className="account-grid"><div><strong>{Object.keys(state.runs).length}</strong>Начато историй</div>
-      <div><strong>{state.saved.length}</strong>В избранном</div></div>
+    <div className="account-grid">
+      <button onClick={() => open('mine')}><strong>{Object.keys(state.runs).length}</strong>Мои истории</button>
+      <button onClick={() => open('saved')}><strong>{state.saved.length}</strong>В избранном</button>
+    </div>
     <div className="account-line"><b>Подписка Premium</b><span>Не подключена</span></div>
-    <div className="account-line"><b>{run ? 'Твоя закладка' : 'Первая история'}</b>
-      <button className="profile-story" onClick={open}>{story.title}{run && ' · Серия '+((next ?? run.episode ?? 0)+1)} <Arrow/></button></div></>)
+  </div>)
 }
 
 interface Pack {marks?: number, pearls?: number, stars: number}

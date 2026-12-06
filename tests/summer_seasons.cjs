@@ -1,8 +1,9 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={render(){},save(){},showScene(){},active:1,state:{runs:{1:{step:0,beat:0,truth:0,trust:0,boundary:0}}}};vm.createContext(ctx);
-for(const file of ['app.js','episodes.js','dialogue-data.js','summer-content.js','visual-assets.js','reader.js','summer-branches.js','summer-sequels.js','story-continuations.js']){let s=fs.readFileSync('dist/'+file,'utf8');if(file==='app.js')s=s.split('\nlet state;')[0];if(file==='reader.js')s=s.split('const reader=document')[0];vm.runInContext(s,ctx);}
+for(const file of ['app.js','episodes.js','dialogue-data.js','summer-content.js','visual-assets.js','reader.js','summer-branches.js','summer-sequels.js','story-continuations.js','extended-dialogue.js']){let s=fs.readFileSync('dist/'+file,'utf8');if(file==='app.js')s=s.split('\nlet state;')[0];if(file==='reader.js')s=s.split('const reader=document')[0];vm.runInContext(s,ctx);}
+vm.runInContext(fs.readFileSync('dist/wardrobe.js','utf8').split('const figureFile')[0],ctx);
 vm.runInContext(`
-if(stories[1].scenes.length!==74)throw Error('scene count');
+if(stories[1].scenes.length!==83)throw Error('scene count');
 for(let ep=0;ep<summerEpisodes.length;ep++){
  const r=state.runs[1],start=currentSummerEpisode().start,end=readingEnd();
  for(let step=start;step<end;step++){
@@ -15,10 +16,10 @@ for(let ep=0;ep<summerEpisodes.length;ep++){
  const total=r.truth+r.trust+r.boundary;if(total!==end)throw Error('cumulative scores');
  if(ep<summerEpisodes.length-1)nextSummerEpisode();
 }
-const r=state.runs[1];replaySummerEpisode();if(r.step!==71||r.truth+r.trust+r.boundary!==71)throw Error('replay baseline');
-if(Object.keys(r.decisions).some(k=>Number(k)>=71))throw Error('replay decisions');
+const r=state.runs[1];replaySummerEpisode();if(r.step!==80||r.truth+r.trust+r.boundary!==80)throw Error('replay baseline');
+if(Object.keys(r.decisions).some(k=>Number(k)>=80))throw Error('replay decisions');
 this.counts=summerEpisodes.map(e=>({title:e.title,words:readingFrames[1].slice(e.start,e.end).flat().map(f=>f.text).join(' ').split(/\\s+/).length}));
-`,ctx);console.log(ctx.counts);console.log('PASS: 74 scenes, all responses, cumulative stats, duplicate guard, next episode, replay baseline and choices');
+`,ctx);console.log(ctx.counts);console.log('PASS: 83 scenes, all responses, cumulative stats, duplicate guard, next episode, replay baseline and choices');
 vm.runInContext(`
 for(const route of [0,1]){
  state.runs[1]={step:13,episode:1,truth:9,trust:3,boundary:1};nextSummerEpisode();
@@ -31,7 +32,7 @@ for(const route of [0,1]){
    if(JSON.stringify(summerBranchFrames(r))!==expected)throw Error('reload consequence');
    const direction=visualAssets.scenes.find(s=>s.story===1&&s.scene===scene);
    if(!direction||!visualAssets.backgrounds.some(b=>b.id===direction.background))throw Error('missing scenery');
-   for(const f of [...summerSceneFrames(r),...summerBranchFrames(r)])if(f.speaker&&!visualAssets.characters.some(c=>c.id===f.speaker))throw Error('missing portrait');
+   for(const f of [...summerSceneFrames(r),...summerBranchFrames(r)])if(f.speaker&&!visualAssets.characters.some(c=>c.id===f.speaker))throw Error('missing portrait '+f.speaker+' '+scene);
    r.pendingChoice=false;r.step++;r.beat=0;
   }
   if(r.truth+r.trust+r.boundary!==end)throw Error('legacy total');
@@ -56,13 +57,13 @@ for(const choice of [0,1]){
   }
  }
  replaySummerEpisode();
- if(run.step!==43||run.truth+run.trust+run.boundary!==43)throw Error('city replay');
+ if(run.step!==52||run.truth+run.trust+run.boundary!==52)throw Error('city replay');
 }
 `,ctx);
 
 vm.runInContext(`
 active=2;
-if(moonEpisodes.length!==4 || stories[2].scenes.length!==22)throw Error('moon episode count');
+if(moonEpisodes.length!==7 || stories[2].scenes.length!==31)throw Error('moon episode count');
 for(const route of [0,1]){
  const r=state.runs[2]={step:13,episode:0,truth:13,trust:0,boundary:0};
  for(let ep=1;ep<moonEpisodes.length;ep++){
@@ -76,12 +77,11 @@ for(const route of [0,1]){
   }
  }
  replaySummerEpisode();
- if(r.step!==19||r.truth+r.trust+r.boundary!==19)throw Error('moon replay');
+ if(r.step!==28||r.truth+r.trust+r.boundary!==28)throw Error('moon replay');
 }
 `,ctx);
 console.log('PASS: lunar routes, transitions, saved choices and replay');
 
-vm.runInContext(fs.readFileSync('dist/extended-dialogue.js','utf8'),ctx);
 vm.runInContext(`
 for(let id=0;id<stories.length;id++){
  for(const episode of episodesFor(id)){

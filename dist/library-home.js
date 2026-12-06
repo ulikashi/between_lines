@@ -2,7 +2,12 @@ function showLibraryPage(library) {
  $('#frontispiece').hidden = library;
  $('#library').hidden = !library;
  $('[data-home]').classList.toggle('active', !library);
- window.scrollTo(0, 0);
+ window.scrollTo({top:0,behavior:'instant'});
+ const main = $('#app > main');
+ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+   main.animate([{opacity:0,translate:'0 4px'}, {opacity:1,translate:'0 0'}],
+     {duration:380,easing:'cubic-bezier(.22,.61,.36,1)'});
+ }
 }
 function openHome() {
  document.querySelectorAll('[data-view]').forEach(button => button.classList.remove('active'));
@@ -27,16 +32,18 @@ function renderFeature() {
 }
 function showReaderProfile(status) {
  const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
- const story = featuredStory();
- const run = state.runs[story.id];
  info('');
  const box = $('#info-content');
- ReaderViews.profile(box, user, state, story, nextUnreadEpisode(story.id), () => {
+ ReaderViews.profile(box, user, state, view => {
    $('#info').close();
-   if (run) play(story.id);
-   else { openHome(); $('.feature-action').click(); }
+   $('.search input').value = query = '';
+   filter = 'Все';
+   document.querySelectorAll('[data-filter]').forEach(chip => chip.classList.toggle('selected',chip.dataset.filter === filter));
+   const tab = $('.nav[data-view="'+view+'"]');
+   tab.click();
+   tab.focus({preventScroll:true});
  });
- box.append(status || 'Прогресс сохраняется в этом браузере.');
+ if (status) box.append(status);
 }
 $('[data-home]').onclick = openHome;
 $('.logo').onclick = event => { event.preventDefault(); openHome(); };
